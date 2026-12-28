@@ -1,28 +1,28 @@
 # Task 3 — Implementation Steps
 
-- [ ] `src/server/redis.ts`
-  - [ ] Lazy Upstash client from env vars.
-  - [ ] `mgetMany`, `pipelineSetex` helpers.
-  - [ ] No-op / unavailable mode when env is missing.
-- [ ] `src/server/rateLimit.ts`
-  - [ ] Sliding-window limiter (30/min enrich, 60/min validate).
-  - [ ] Daily quota guard on `quota:upstream:YYYY-MM-DD`.
-  - [ ] Stampede lock helper `lock:fetch:{ID}` (SET NX EX 10).
-- [ ] `src/server/enricher.ts`
-  - [ ] QorpIQ adapter with timeout.
-  - [ ] `data.gov.in` fallback.
-  - [ ] Concurrency cap of 5.
-  - [ ] Map upstream errors to fallback shape.
-- [ ] `src/server/app.ts`
-  - [ ] `GET /api/v1/health`.
-  - [ ] `POST /api/v1/validate` (TypeBox body: `{ ids: string[] }`, max 10k).
-  - [ ] `POST /api/v1/enrich` (TypeBox body: `{ ids: string[] }`, max 50).
-  - [ ] Set response headers `X-Cache-Hits`, `X-Cache-Misses`, `X-RateLimit-Remaining`.
-- [ ] `api/[[...route]].ts` — export Elysia app for Vercel.
-- [ ] `vercel.json` — route `/api/*` → function, everything else → Vite SPA.
-- [ ] Add `.env.example` with the Upstash variable names.
-- [ ] Manual checks with `curl` against a local run.
-- [ ] Commit.
+- [x] `src/server/redis.ts`
+  - [x] Lazy Upstash client from env vars.
+  - [x] `mgetMany`, `pipelineSetex` helpers.
+  - [x] No-op / unavailable mode when env is missing.
+- [x] `src/server/rateLimit.ts`
+  - [x] Sliding-window limiter (30/min enrich, 60/min validate).
+  - [x] Daily quota guard on `quota:upstream:YYYY-MM-DD`.
+  - [x] Stampede lock helper `lock:fetch:{ID}` (SET NX EX 10).
+- [x] `src/server/enricher.ts`
+  - [x] QorpIQ adapter with timeout.
+  - [ ] `data.gov.in` fallback. — *pending: only the QorpIQ adapter ships today; the adapter interface supports a second source.*
+  - [x] Concurrency cap of 5.
+  - [x] Map upstream errors to fallback shape.
+- [x] `src/server/app.ts`
+  - [x] `GET /api/v1/health`.
+  - [x] `POST /api/v1/validate` (TypeBox body: `{ ids: string[] }`, max 10k).
+  - [x] `POST /api/v1/enrich` (TypeBox body: `{ ids: string[] }`, max 50).
+  - [x] Set response headers `X-Cache-Hits`, `X-Cache-Misses`, `X-RateLimit-Remaining`.
+- [ ] `api/[[...route]].ts` — export Elysia app for Vercel. — *pending: deploy wiring lands with task 5.*
+- [ ] `vercel.json` — route `/api/*` → function, everything else → Vite SPA. — *pending: task 5.*
+- [ ] Add `.env.example` with the Upstash variable names. — *pending: task 5.*
+- [ ] Manual checks with `curl` against a local run. — *pending: deploy target.*
+- [x] Commit.
 
 ## Verify
 
