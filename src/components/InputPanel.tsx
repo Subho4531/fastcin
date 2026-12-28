@@ -453,7 +453,6 @@ export function InputPanel({
 
             <div className="id-ghost" aria-hidden={!expanded}>
               <div className="id-ghost__inner">
-                <span aria-hidden="true" className="id-ghost__gutter" />
                 <button
                   type="button"
                   onClick={addLine}

@@ -53,18 +53,23 @@ export function normalizeLine(raw: string, line: number): NormalizedLine {
     note('Removed internal whitespace.');
   }
 
-  if (LABEL_PREFIX.test(value)) {
-    value = value.replace(LABEL_PREFIX, '');
-    note('Removed the list prefix (e.g. "CIN:").');
-  } else if (NUMBERED_PREFIX.test(value)) {
-    value = value.replace(NUMBERED_PREFIX, '');
-    note('Removed the list prefix (e.g. "1.").');
+  // A pasted list can carry stacked prefixes ("1. CIN: ..."); strip them all.
+  for (let i = 0; i < 4; i += 1) {
+    if (LABEL_PREFIX.test(value)) {
+      value = value.replace(LABEL_PREFIX, '');
+      note('Removed the list prefix (e.g. "CIN:").');
+    } else if (NUMBERED_PREFIX.test(value)) {
+      value = value.replace(NUMBERED_PREFIX, '');
+      note('Removed the list prefix (e.g. "1.").');
+    } else {
+      break;
+    }
   }
 
   const beforeTrim = value;
-  // Strip surrounding quotes, trailing commas, and whitespace, repeatedly.
+  // Strip surrounding quotes, trailing commas / semicolons / periods, and whitespace, repeatedly.
   for (;;) {
-    const next = value.replace(/^[\s"'`]+/, '').replace(/[\s"'`,;]+$/, '');
+    const next = value.replace(/^[\s"'`]+/, '').replace(/[\s"'`,;.:]+$/, '');
     if (next === value) break;
     value = next;
   }

@@ -4,29 +4,27 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Current state
 
-This repo currently contains **only specs** — `docs/prd.md` (product requirements) and `docs/plan.md` (tech stack, folder layout, 3-hour execution plan). No application code, `package.json`, or git history exists yet. Read both docs before implementing anything; they are the source of truth for intended behavior and layout.
+Implemented and pushed to `https://github.com/Subho4531/fastcin`: Vite 7 + React 19 + TS 5.9 + Tailwind v4 SPA, pure-TS parsing core, Web Worker + virtualized results UI, ElysiaJS API with Upstash-backed enrichment, Vercel serverless wiring, and `README.md` documenting the full workflow, edge-case matrix, and known limits. `main` is deployable; `docs/prd.md`, `docs/plan.md`, and `specs/01..06` remain the source of truth for scope. Task 6 (SEO/optimization) and the `data.gov.in` fallback adapter are still open — see README §5.
 
 ## What this is
 
-"FileSure CIN & LLPIN Checker": a web tool where CAs/lawyers/business owners paste a batch of Indian **CIN**s (Corporate Identity Numbers) and **LLPIN**s (one per line), and get deterministic structural validation, decoding (entity type, listing status, state/ROC, year), and exact per-segment error diagnostics. Optional on-demand "live registry" enrichment is layered on top.
+"FastCIN" / "FileSure CIN & LLPIN Checker": a web tool where CAs/lawyers/business owners paste a batch of Indian **CIN**s (Corporate Identity Numbers), **LLPIN**s, and **FCRN**s (one per line), and get deterministic structural validation, decoding (entity type, listing status, state/ROC, year), and exact per-segment error diagnostics. Optional on-demand "live registry" enrichment is layered on top.
 
 ## Commands
 
-Once the project is scaffolded per `docs/plan.md` (Vite + React + TS + Tailwind + Vitest + ElysiaJS):
-
 ```bash
 npm install
-npm run dev                 # Vite dev server
+npm run dev                 # Vite dev server; also serves /api/v1/* locally
 npm run build               # typecheck + production build
 npm run preview             # serve production build locally
 npm test                    # Vitest (watch)
-npm run test -- --run       # Vitest single pass (CI)
-npm run test -- --run src/core/__tests__/parser.test.ts   # single test file
-npm run test -- --run -t "OPC before 2013"                # single test by name
+npx vitest --run            # Vitest single pass (CI) — 119 tests
+npx vitest --run src/core/__tests__/edgeMatrix.test.ts   # PRD §3.3 matrix
+npx vitest --run -t "OPC before 2013"                    # single test by name
 npm run typecheck           # tsc --noEmit
 ```
 
-Vercel deployment serves the Vite SPA at `/` and ElysiaJS at `/api/*` from one project (`api/[[...route]].ts` + `vercel.json`). Env vars needed: Upstash Redis URL/token (`UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`).
+Vercel serves the Vite SPA at `/` and ElysiaJS at `/api/v1/*` from one project (`api/_handler.ts` + `api/v1/{health,validate,enrich}.ts` + `vercel.json`). `vite.apiDevServer.ts` mounts the same Elysia app in dev with an in-memory store when Upstash env vars are absent. Env vars for shared production cache/rate limits: `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` (see `.env.example`).
 
 ## Architecture (the parts that span multiple files)
 
@@ -43,16 +41,17 @@ Vercel deployment serves the Vite SPA at `/` and ElysiaJS at `/api/*` from one p
 
 **Honesty about LLPs:** state/ROC and incorporation year are *not encoded* in an LLPIN. Output must say "Not encoded in LLPIN" rather than guessing.
 
-**Server** (`src/server/`, mounted by `api/[[...route]].ts`): ElysiaJS with TypeBox validation.
+**Server** (`src/server/`, mounted by `api/v1/*.ts` on Vercel and `vite.apiDevServer.ts` in dev): ElysiaJS with TypeBox validation.
 - `GET /api/v1/health` — liveness + Redis connectivity.
 - `POST /api/v1/validate` — stateless batch validation using `core/`; per-IP 60 req/min.
 - `POST /api/v1/enrich` — ≤50 unique valid IDs; per-IP 30 req/min; Upstash Redis `MGET` batch cache (7d positive / 6h negative TTL), daily global upstream quota guard, `SET NX EX 10` stampede lock, max 5 concurrent upstream fetches; responds with `X-Cache-Hits` / `X-Cache-Misses` / `X-RateLimit-Remaining`.
-- Upstream adapters (QorpIQ public MCA API, `data.gov.in`) are free and quota-limited — always fail-open: if Redis or upstream is down, the app still works locally and enrichment degrades to "Registry check unavailable".
+- The QorpIQ public MCA API is the only shipped upstream adapter (`data.gov.in` fallback still open) — always fail-open: if Redis or upstream is down, the app still works locally and enrichment degrades to "Registry check unavailable — showing structural decode".
 
-**UI** (`src/components/`): `ResultsTable.tsx` is virtualized (`@tanstack/react-virtual`) on desktop and stacked cards on mobile. `HighlightedCode.tsx` renders `ValidationIssue.span` as inline red underlines. `src/workers/parser.worker.ts` handles large pastes (>1,000 lines) off the main thread; target < 250 ms for 10,000 lines. `src/utils/exportCsv.ts` must sanitize Excel formula injection (prefix cells starting with `=`, `+`, `-`, `@` with `'`).
+**UI** (`src/components/`): `ResultsTable.tsx` is virtualized (`@tanstack/react-virtual`) on desktop and `ResultCards.tsx` stacks on mobile. `HighlightedCode.tsx` renders `ValidationIssue.span` as inline red underlines. `VerifyRegistryButton.tsx` posts ≤50-ID chunks and emits a `Map<string, RegistryData>` via `onEnriched` so `RowDetail.tsx` can display live fields. `src/workers/parser.worker.ts` handles large pastes (≥1,000 lines) off the main thread; target < 250 ms for 10,000 lines. `src/utils/exportCsv.ts` sanitizes Excel formula injection (prefix cells starting with `=`, `+`, `-`, `@`, tab, CR with `'`).
 
 ## Project constraints worth remembering
 
-- Performance budgets and edge-case coverage are graded: 10k-line paste < 250 ms in a worker, 60 fps scrolling, no horizontal overflow at 375 px.
-- Write parser tests test-first against the edge-case matrix in `docs/prd.md` §3.3 (~25+ cases); the suite lives in `src/core/__tests__/`.
+- Performance budgets and edge-case coverage are graded: 10k-line paste < 250 ms in a worker, 60 fps scrolling, no horizontal overflow at 375 px (375 px check still unverified in a browser).
+- `src/core/__tests__/edgeMatrix.test.ts` characterizes the `docs/prd.md` §3.3 edge-case matrix and the performance budget; README §5 lists every known failure/limiting case honestly.
+- `convention.md` defines branch-per-task ownership, Conventional Commits, README upkeep, and agent roles.
 - `ai-chats/*.md` must contain unedited exports of AI conversations — do not summarize or rewrite them.

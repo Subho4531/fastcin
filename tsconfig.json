@@ -23,5 +23,5 @@
       "@/*": ["src/*"]
     }
   },
-  "include": ["src", "api", "vite.config.ts", "vitest.config.ts"]
+  "include": ["src", "api", "vite.config.ts", "vite.apiDevServer.ts", "vitest.config.ts"]
 }

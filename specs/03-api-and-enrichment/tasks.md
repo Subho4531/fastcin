@@ -18,10 +18,10 @@
   - [x] `POST /api/v1/validate` (TypeBox body: `{ ids: string[] }`, max 10k).
   - [x] `POST /api/v1/enrich` (TypeBox body: `{ ids: string[] }`, max 50).
   - [x] Set response headers `X-Cache-Hits`, `X-Cache-Misses`, `X-RateLimit-Remaining`.
-- [ ] `api/[[...route]].ts` — export Elysia app for Vercel. — *pending: deploy wiring lands with task 5.*
-- [ ] `vercel.json` — route `/api/*` → function, everything else → Vite SPA. — *pending: task 5.*
-- [ ] Add `.env.example` with the Upstash variable names. — *pending: task 5.*
-- [ ] Manual checks with `curl` against a local run. — *pending: deploy target.*
+- [x] `api/v1/{health,validate,enrich}.ts` + `api/_handler.ts` — export Elysia app for Vercel (Node↔Web bridge instead of `api/[[...route]].ts`, since Elysia has no Node adapter).
+- [x] `vercel.json` — route `/api/v1/(.*)` → function, everything else → Vite SPA, plus cache headers.
+- [x] Add `.env.example` with the Upstash variable names.
+- [x] Manual checks with HTTP requests against the dev server (`/api/v1/health`, `/api/v1/validate`, `/api/v1/enrich` including cache hit on second call).
 - [x] Commit.
 
 ## Verify

@@ -2,6 +2,7 @@ import { useState } from 'react';
 
 import { HighlightedCode } from '@/components/HighlightedCode';
 import { RowDetail } from '@/components/RowDetail';
+import type { RegistryData } from '@/components/VerifyRegistryButton';
 import { StatusPill } from '@/components/StatusPill';
 import { FILESURE_CIN } from '@/data/sampleBatch';
 import { cn } from '@/lib/utils';
@@ -15,7 +16,13 @@ function getPrimaryIssue(result: ParseResult) {
   return null;
 }
 
-function ResultCard({ result }: { result: ParseResult }) {
+function ResultCard({
+  result,
+  registry,
+}: {
+  result: ParseResult;
+  registry?: RegistryData;
+}) {
   const [open, setOpen] = useState(false);
   const detailId = `card-detail-${result.line}`;
   const primaryIssue = getPrimaryIssue(result);
@@ -102,7 +109,7 @@ function ResultCard({ result }: { result: ParseResult }) {
 
       {open && (
         <div id={detailId}>
-          <RowDetail result={result} />
+          <RowDetail result={result} registry={registry} />
         </div>
       )}
     </li>
@@ -110,11 +117,21 @@ function ResultCard({ result }: { result: ParseResult }) {
 }
 
 /** Mobile (< 768px) stacked cards — zero horizontal overflow at 375px+. */
-export function ResultCards({ results }: { results: ParseResult[] }) {
+export function ResultCards({
+  results,
+  registry,
+}: {
+  results: ParseResult[];
+  registry?: Map<string, RegistryData>;
+}) {
   return (
     <ul className="md:hidden">
       {results.map((result) => (
-        <ResultCard key={`${result.line}:${result.value}`} result={result} />
+        <ResultCard
+          key={`${result.line}:${result.value}`}
+          result={result}
+          registry={registry?.get(result.value)}
+        />
       ))}
     </ul>
   );

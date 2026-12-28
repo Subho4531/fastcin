@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { FILESURE_CIN } from '@/data/sampleBatch';
 import { cn } from '@/lib/utils';
 import type { ParseResult } from '@/core/types';
+import type { RegistryData } from '@/components/VerifyRegistryButton';
 import { decomposeIdentifier, SEGMENT_TONE_CLASSES } from '@/utils/cinSegments';
 
 const SEVERITY_LABEL = {
@@ -12,11 +13,63 @@ const SEVERITY_LABEL = {
   INFO: { label: 'Note', className: 'text-copy' },
 } as const;
 
+const REGISTRY_STATUS: Record<string, { label: string; className: string }> = {
+  FOUND: { label: 'Found', className: 'text-valid' },
+  NOT_FOUND: { label: 'Not found', className: 'text-warning' },
+  UNAVAILABLE: { label: 'Unavailable', className: 'text-copy' },
+};
+
+/** Live registry fields, shown only after a successful "Verify live registry" run. */
+function RegistryPanel({ registry }: { registry: RegistryData }) {
+  const status = REGISTRY_STATUS[registry.status ?? 'UNAVAILABLE'] ?? REGISTRY_STATUS.UNAVAILABLE!;
+  const rows: Array<[string, string]> = [
+    ['Registry status', status.label],
+    ['Registered name', registry.name ?? '—'],
+    ['Registry type', registry.companyType ?? '—'],
+    ['Registry status text', registry.statusText ?? '—'],
+    ['Incorporation date', registry.incorporationDate ?? '—'],
+    ['Source', registry.source ?? '—'],
+    ['Checked at', registry.fetchedAt ?? '—'],
+  ];
+
+  return (
+    <div className="space-y-2 border-t border-black/8 pt-3" data-slot="registry-panel">
+      <div className="flex flex-wrap items-center gap-2">
+        <p className="m-0 text-[12px] font-medium text-copy">Live registry</p>
+        <span
+          className={cn(
+            'rounded-full border border-black/10 px-2 py-0.5 text-[10.5px] font-medium',
+            status.className,
+          )}
+        >
+          {status.label}
+        </span>
+      </div>
+      <dl className="m-0 grid grid-cols-[9.5rem_minmax(0,1fr)] gap-x-3 gap-y-1 text-[12px]">
+        {rows.map(([label, value]) => (
+          <div key={label} className="contents">
+            <dt className="m-0 text-copy">{label}</dt>
+            <dd className="m-0 font-mono text-ink">{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
+
 /**
  * Expanded row drawer: tinted segment chips with decoded labels, the issue list,
  * and a copy action. Rendered in the results table and the mobile cards.
  */
-export function RowDetail({ result, className }: { result: ParseResult; className?: string }) {
+export function RowDetail({
+  result,
+  registry,
+  className,
+}: {
+  result: ParseResult;
+  registry?: RegistryData;
+  className?: string;
+}) {
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle');
   const timerRef = useRef<number | null>(null);
 
@@ -115,6 +168,8 @@ export function RowDetail({ result, className }: { result: ParseResult; classNam
           <span className="font-mono font-medium text-ink">{result.value}</span>
         </p>
       )}
+
+      {registry && <RegistryPanel registry={registry} />}
 
       {result.issues.length > 0 && (
         <ul className="m-0 grid list-none gap-1.5 border-t border-black/8 p-0 pt-3">

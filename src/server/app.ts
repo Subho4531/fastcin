@@ -1,6 +1,7 @@
 /**
- * ElysiaJS application. Deployed as a Vercel serverless function via
- * `api/[[...route]].ts`, and constructed in tests with a memory store.
+ * ElysiaJS application. Deployed as Vercel serverless functions via
+ * `api/v1/*.ts` (sharing `api/_handler.ts`), mounted in Vite dev by
+ * `vite.apiDevServer.ts`, and constructed in tests with a memory store.
  *
  * The deterministic layer is `src/core` unchanged: `/validate` must return
  * exactly what `parseBatch` returns for the same input.

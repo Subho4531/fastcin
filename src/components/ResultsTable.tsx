@@ -4,6 +4,7 @@ import { ChevronRight } from 'lucide-react';
 
 import { HighlightedCode } from '@/components/HighlightedCode';
 import { RowDetail } from '@/components/RowDetail';
+import type { RegistryData } from '@/components/VerifyRegistryButton';
 import { StatusPill } from '@/components/StatusPill';
 import { Table, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { FILESURE_CIN } from '@/data/sampleBatch';
@@ -22,7 +23,13 @@ function getPrimaryIssue(result: ParseResult) {
 }
 
 /** Desktop & tablet (≥ 768px) virtualized ledger on the frosted results sheet. */
-export function ResultsTable({ results }: { results: ParseResult[] }) {
+export function ResultsTable({
+  results,
+  registry,
+}: {
+  results: ParseResult[];
+  registry?: Map<string, RegistryData>;
+}) {
   const [openKeys, setOpenKeys] = useState<Set<string>>(() => new Set());
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -196,7 +203,7 @@ export function ResultsTable({ results }: { results: ParseResult[] }) {
               {isOpen && (
                 <TableRow id={detailId} className="bg-[#efedea]">
                   <TableCell colSpan={8} className="h-auto p-0 whitespace-normal">
-                    <RowDetail result={result} />
+                    <RowDetail result={result} registry={registry?.get(result.value)} />
                   </TableCell>
                 </TableRow>
               )}

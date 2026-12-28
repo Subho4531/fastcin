@@ -560,21 +560,24 @@
 
   .id-ghost__inner {
     display: grid;
-    grid-template-columns: var(--gutter-w) minmax(0, 1fr);
+    /* At least 8px keeps the ghost box clear of the field border when single-line;
+       with 2+ lines it widens to the gutter so the ghost aligns with the text column. */
+    grid-template-columns: max(8px, var(--gutter-w)) minmax(0, 1fr);
     align-items: center;
     height: 42px;
-    padding: 0;
+    padding: 0 8px 8px 0;
     transition: grid-template-columns 320ms var(--ease-out);
   }
 
   .id-ghost__btn {
+    grid-column: 2;
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    width: auto;
+    width: 100%;
     min-width: 0;
     height: 34px;
-    margin: 0 8px 8px 0;
+    margin: 0;
     padding: 0 10px 0 7px;
     border: 1px dashed rgba(166, 43, 71, 0.26);
     border-radius: 10px;

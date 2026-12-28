@@ -14,16 +14,38 @@ type Phase =
 
 const CHUNK = 50;
 
+interface EnrichRecord {
+  id: string;
+  status?: 'FOUND' | 'NOT_FOUND' | 'UNAVAILABLE';
+  name?: string | null;
+  companyType?: string | null;
+  statusText?: string | null;
+  incorporationDate?: string | null;
+  source?: string | null;
+  fetchedAt?: string | null;
+}
+
 interface EnrichResponse {
   hits?: number;
   misses?: number;
+  degraded?: boolean;
+  records?: EnrichRecord[];
 }
+
+export type RegistryData = EnrichRecord;
 
 /**
  * Optional Phase-2 action. Calls `/api/v1/enrich` in chunks of ≤ 50 unique valid
  * IDs and fails open: structural results remain on screen whatever happens.
  */
-export function VerifyRegistryButton({ results }: { results: ParseResult[] }) {
+export function VerifyRegistryButton({
+  results,
+  onEnriched,
+}: {
+  results: ParseResult[];
+  /** Registry records by identifier, passed up so rows can show live data. */
+  onEnriched?: (records: Map<string, RegistryData>) => void;
+}) {
   const [phase, setPhase] = useState<Phase>({ kind: 'idle' });
 
   const candidates = Array.from(
@@ -36,15 +58,32 @@ export function VerifyRegistryButton({ results }: { results: ParseResult[] }) {
   const candidateKey = candidates.join(',');
   useEffect(() => {
     setPhase({ kind: 'idle' });
+    onEnriched?.(new Map());
+    // Reset the live overlay whenever the candidate set changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [candidateKey]);
 
   const disabled = candidates.length === 0 || phase.kind === 'loading';
+
+  const statusText =
+    phase.kind === 'idle' && candidates.length > 0
+      ? `${candidates.length} valid unique ${candidates.length === 1 ? 'ID' : 'IDs'} ready for live check`
+      : phase.kind === 'loading'
+        ? 'Contacting registry cache…'
+        : phase.kind === 'unavailable'
+          ? 'Registry check unavailable — showing structural decode'
+          : phase.kind === 'limited'
+            ? `Rate-limited${phase.remaining ? ` (${phase.remaining} left)` : ''} — showing structural decode`
+            : phase.kind === 'done'
+              ? `Registry: ${phase.hits} cached, ${phase.misses} fetched`
+              : null;
 
   const run = async () => {
     const chunks: string[][] = [];
     for (let i = 0; i < candidates.length; i += CHUNK) chunks.push(candidates.slice(i, i + CHUNK));
     if (chunks.length === 0) return;
 
+    const collected = new Map<string, RegistryData>();
     let hits = 0;
     let misses = 0;
     for (const [index, ids] of chunks.entries()) {
@@ -67,37 +106,36 @@ export function VerifyRegistryButton({ results }: { results: ParseResult[] }) {
         const body = (await response.json().catch(() => ({}))) as EnrichResponse;
         hits += body.hits ?? 0;
         misses += body.misses ?? 0;
+        for (const record of body.records ?? []) {
+          if (!record?.id) continue;
+          collected.set(record.id, record);
+        }
       } catch {
         setPhase({ kind: 'unavailable' });
         return;
       }
     }
     setPhase({ kind: 'done', hits, misses });
+    onEnriched?.(collected);
   };
 
   return (
     <span className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1">
-      <span
-        role="status"
-        className={cn(
-          'min-w-0 text-[12px] leading-snug',
-          phase.kind === 'unavailable' || phase.kind === 'limited'
-            ? 'text-warning'
-            : phase.kind === 'done'
-              ? 'text-valid'
-              : 'text-copy',
-        )}
-      >
-        {phase.kind === 'idle' &&
-          (candidates.length > 0
-            ? `${candidates.length} valid unique ${candidates.length === 1 ? 'ID' : 'IDs'} ready for live check`
-            : 'Local structural decode active')}
-        {phase.kind === 'loading' && 'Contacting registry cache…'}
-        {phase.kind === 'unavailable' && 'Registry check unavailable — showing structural decode'}
-        {phase.kind === 'limited' &&
-          `Rate-limited${phase.remaining ? ` (${phase.remaining} left)` : ''} — showing structural decode`}
-        {phase.kind === 'done' && `Registry: ${phase.hits} cached, ${phase.misses} fetched`}
-      </span>
+      {statusText && (
+        <span
+          role="status"
+          className={cn(
+            'min-w-0 text-[12px] leading-snug',
+            phase.kind === 'unavailable' || phase.kind === 'limited'
+              ? 'text-warning'
+              : phase.kind === 'done'
+                ? 'text-valid'
+                : 'text-copy',
+          )}
+        >
+          {statusText}
+        </span>
+      )}
       <Button
         variant="outline"
         size="sm"

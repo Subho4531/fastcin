@@ -9,7 +9,7 @@ import { Logo } from '@/components/Logo';
 import { ResultCards } from '@/components/ResultCards';
 import { ResultsTable } from '@/components/ResultsTable';
 import { SpecimenStrip } from '@/components/SpecimenStrip';
-import { VerifyRegistryButton } from '@/components/VerifyRegistryButton';
+import { VerifyRegistryButton, type RegistryData } from '@/components/VerifyRegistryButton';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent } from '@/components/ui/tabs';
 import type { BatchResult } from '@/core/types';
@@ -38,6 +38,7 @@ export default function App() {
   const [query, setQuery] = useState('');
   const [refOpen, setRefOpen] = useState(false);
   const [refTab, setRefTab] = useState<ReferenceTab>('anatomy');
+  const [registry, setRegistry] = useState<Map<string, RegistryData>>(() => new Map());
 
   const inputRef = useRef<InputPanelHandle>(null);
   const deferredText = useDeferredValue(text);
@@ -112,6 +113,7 @@ export default function App() {
 
   const handleTextChange = (next: string) => {
     setText(next);
+    setRegistry(new Map());
     if (next.trim() === '') {
       setSubmitted(false);
       setFilter('all');
@@ -138,24 +140,6 @@ export default function App() {
           >
             <Logo />
           </a>
-
-          <nav aria-label="Primary" className="flex items-center gap-0.5 sm:gap-1.5">
-            <button
-              type="button"
-              onClick={() => openReference('anatomy')}
-              className="link-draw inline-flex min-h-[44px] cursor-pointer items-center rounded-full px-2.5 text-[13.5px] font-medium text-copy transition-colors duration-150 ease-out hover:text-ink"
-            >
-              Format guide
-            </button>
-            {showResults && (
-              <a
-                href="#results"
-                className="link-draw inline-flex min-h-[44px] items-center rounded-full px-2.5 text-[13.5px] font-medium text-copy no-underline transition-colors duration-150 ease-out hover:text-ink"
-              >
-                Results
-              </a>
-            )}
-          </nav>
         </div>
       </header>
 
@@ -222,7 +206,7 @@ export default function App() {
                 onSubmit={revealResults}
                 onPickExample={pickExample}
               >
-                <VerifyRegistryButton results={batch.results} />
+                <VerifyRegistryButton results={batch.results} onEnriched={setRegistry} />
               </InputPanel>
             </div>
           </div>
@@ -287,8 +271,8 @@ export default function App() {
                       </div>
                     ) : (
                       <>
-                        <ResultsTable results={visible} />
-                        <ResultCards results={visible} />
+                        <ResultsTable results={visible} registry={registry} />
+                        <ResultCards results={visible} registry={registry} />
                       </>
                     )}
                   </TabsContent>
@@ -300,15 +284,12 @@ export default function App() {
       </main>
 
       <footer className="mt-auto border-t border-black/8">
-        <div className="mx-auto flex max-w-[1200px] flex-col gap-3 px-4 py-6 text-[12.5px] leading-relaxed text-copy sm:flex-row sm:items-center sm:justify-between sm:gap-8 sm:px-8 lg:px-12">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-            <Logo markClassName="size-[20px]" wordClassName="text-[14.5px]" />
-            <p className="m-0 max-w-[68ch]">
-              Structural validation follows MCA CIN and LLPIN rules. Not affiliated with the
-              Ministry of Corporate Affairs.
-            </p>
-          </div>
-          <p className="m-0 shrink-0">Runs locally with no server storage.</p>
+        <div className="mx-auto flex max-w-[1200px] flex-wrap items-center gap-x-3 gap-y-2 px-4 py-6 text-[12.5px] leading-relaxed text-copy sm:gap-x-4 sm:px-8 lg:px-12">
+          <Logo markClassName="size-[20px]" wordClassName="text-[14.5px]" />
+          <p className="m-0 max-w-[68ch]">
+            Structural validation follows MCA CIN and LLPIN rules. Not affiliated with the
+            Ministry of Corporate Affairs.
+          </p>
         </div>
       </footer>
 
