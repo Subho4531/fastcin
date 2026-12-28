@@ -29,6 +29,19 @@ export interface ValidationIssue {
 /** Display text used when an LLPIN does not encode a field. */
 export const NOT_ENCODED_IN_LLPIN = 'Not encoded in LLPIN';
 
+/** What a parser returns; index.ts adds line/raw/status/duplicate fields. */
+export interface ParsedIdentity {
+  entityKind: EntityKind;
+  listingStatus: ListingStatus;
+  state: string | null;
+  roc: string | null;
+  stateDisplay: string;
+  year: number | null;
+  yearDisplay: string;
+  companyType: string | null;
+  issues: ValidationIssue[];
+}
+
 export interface ParseResult {
   /** 1-based line number in the original paste. */
   line: number;
