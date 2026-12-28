@@ -10,8 +10,8 @@ interface SegmentBreakdownProps {
 
 /**
  * jwt.io-style color-coded segment breakdown.
- * Renders each slice as a subtle tinted monospace pill with label and decoded
- * meaning underneath; invalid or warning slices shift to rose/amber automatically.
+ * Renders each slice as a tinted monospace chip with label and decoded meaning
+ * underneath; invalid or warning slices shift to crimson/amber automatically.
  */
 export function SegmentBreakdown({
   segments,
@@ -24,7 +24,7 @@ export function SegmentBreakdown({
     <div
       className={cn(
         'flex flex-wrap items-start',
-        compact ? 'gap-1.5' : 'gap-2',
+        compact ? 'gap-1.5' : 'gap-x-3 gap-y-3.5',
         className,
       )}
       role="list"
@@ -42,7 +42,7 @@ export function SegmentBreakdown({
           <span
             title={`${segment.label} (${segment.positions}): ${segment.detail}`}
             className={cn(
-              'inline-flex items-center justify-center rounded-md border font-mono font-semibold tracking-[0.04em] transition-colors',
+              'inline-flex items-center justify-center rounded-[8px] border font-mono font-semibold tracking-[0.03em] transition-colors',
               compact
                 ? 'min-h-[28px] px-2 text-[12.5px]'
                 : 'min-h-[34px] px-2.5 text-[14px]',
@@ -55,9 +55,9 @@ export function SegmentBreakdown({
             <span
               className={cn(
                 'font-semibold whitespace-nowrap',
-                compact ? 'text-[10.5px] text-[#4a4a4a]' : 'text-[11px] text-[#2d2d2d]',
-                segment.issueSeverity === 'ERROR' && 'text-[#961d3a]',
-                segment.issueSeverity === 'WARNING' && 'text-[#8f470c]',
+                compact ? 'text-[10.5px] text-copy' : 'text-[11.5px] text-ink',
+                segment.issueSeverity === 'ERROR' && 'text-invalid',
+                segment.issueSeverity === 'WARNING' && 'text-warning',
               )}
             >
               {segment.label}
@@ -65,9 +65,9 @@ export function SegmentBreakdown({
             {!compact && (
               <span
                 className={cn(
-                  'mt-0.5 text-[10.5px] whitespace-nowrap text-[#62605d]',
-                  segment.issueSeverity === 'ERROR' && 'text-[#ad314d]',
-                  segment.issueSeverity === 'WARNING' && 'text-[#a35613]',
+                  'mt-0.5 text-[11px] whitespace-nowrap text-copy',
+                  segment.issueSeverity === 'ERROR' && 'text-invalid',
+                  segment.issueSeverity === 'WARNING' && 'text-warning',
                 )}
               >
                 {segment.detail}

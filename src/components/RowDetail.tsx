@@ -4,17 +4,17 @@ import { Button } from '@/components/ui/button';
 import { FILESURE_CIN } from '@/data/sampleBatch';
 import { cn } from '@/lib/utils';
 import type { ParseResult } from '@/core/types';
-import { decomposeIdentifier } from '@/utils/cinSegments';
+import { decomposeIdentifier, SEGMENT_TONE_CLASSES } from '@/utils/cinSegments';
 
 const SEVERITY_LABEL = {
-  ERROR: { label: 'Error', className: 'text-[#9b2642]' },
-  WARNING: { label: 'Warning', className: 'text-[#8a4b08]' },
-  INFO: { label: 'Note', className: 'text-[#5f5d59]' },
+  ERROR: { label: 'Error', className: 'text-invalid' },
+  WARNING: { label: 'Warning', className: 'text-warning' },
+  INFO: { label: 'Note', className: 'text-copy' },
 } as const;
 
 /**
- * Expanded row drawer rendered as a flat architectural drafting ruler
- * matching the minimalist paper template (no nested boxes).
+ * Expanded row drawer: tinted segment chips with decoded labels, the issue list,
+ * and a copy action. Rendered in the results table and the mobile cards.
  */
 export function RowDetail({ result, className }: { result: ParseResult; className?: string }) {
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle');
@@ -59,91 +59,84 @@ export function RowDetail({ result, className }: { result: ParseResult; classNam
   return (
     <div
       className={cn(
-        'flex flex-col gap-4 border-t border-black/10 bg-[#f4f4f2] px-4 py-4 sm:px-6',
+        'flex flex-col gap-4 border-t border-black/8 bg-[#efedea] px-4 py-4 sm:px-6',
         className,
       )}
     >
       {segments.length > 0 && (
-        <div className="space-y-2.5">
+        <div className="space-y-3">
           <div className="flex flex-wrap items-center gap-2">
-            <p className="text-[12px] font-medium text-[#5f5d59]">Segment breakdown</p>
+            <p className="m-0 text-[12px] font-medium text-copy">Segment breakdown</p>
             {isFileSure && (
-              <span className="rounded-[4px] border border-[#e2bfc8] bg-[#f7ecef] px-1.5 py-0.5 text-[11px] font-medium text-[#9b2642]">
+              <span className="rounded-[5px] border border-crimson-border bg-crimson-soft px-1.5 py-0.5 text-[10.5px] leading-none font-medium text-crimson-deep">
                 FileSure CIN
               </span>
             )}
           </div>
           <div
             className={cn(
-              'grid gap-3',
+              'grid gap-x-3 gap-y-4',
               isShort
                 ? 'grid-cols-2 sm:grid-cols-3'
                 : 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-6',
             )}
           >
-            {segments.map((seg, index) => {
-              const isErr = seg.issueSeverity === 'ERROR';
-              const isWarn = seg.issueSeverity === 'WARNING';
-              const isAccent = !isErr && !isWarn && index % 2 === 0;
-              return (
-                <div
-                  key={seg.id}
+            {segments.map((seg) => (
+              <div key={seg.id} className="flex min-w-0 flex-col items-start gap-1.5">
+                <span
+                  title={`${seg.label} (${seg.positions}): ${seg.detail}`}
                   className={cn(
-                    'flex min-w-0 flex-col gap-0.5 border-t-2 pt-2',
-                    isErr
-                      ? 'border-[#9b2642]'
-                      : isWarn
-                        ? 'border-[#c46214]'
-                        : isAccent
-                          ? 'border-[#1e1e1e]'
-                          : 'border-black/22',
+                    'inline-flex h-8 max-w-full items-center justify-center rounded-[8px] border px-2 font-mono text-[13.5px] font-semibold tracking-[0.03em]',
+                    SEGMENT_TONE_CLASSES[seg.tone],
                   )}
                 >
-                  <span
-                    className={cn(
-                      'font-mono text-[16px] font-semibold break-words',
-                      isErr ? 'text-[#9b2642]' : isWarn ? 'text-[#8a4b08]' : 'text-[#1e1e1e]',
-                    )}
-                  >
-                    {seg.chars}
+                  {seg.chars}
+                </span>
+                <span className="flex min-w-0 flex-col gap-0.5">
+                  <span className="text-[11.5px] leading-tight font-semibold text-ink">
+                    {seg.label}
                   </span>
-                  <span className="text-[12px] font-medium text-[#1e1e1e]">{seg.label}</span>
-                  <span className="text-[11.5px] text-[#5f5d59]">{seg.detail}</span>
-                </div>
-              );
-            })}
+                  <span className="text-[11px] leading-snug break-words text-copy">
+                    {seg.detail}
+                  </span>
+                  <span className="font-mono text-[10.5px] leading-none text-[#77746f]">
+                    {seg.positions}
+                  </span>
+                </span>
+              </div>
+            ))}
           </div>
         </div>
       )}
 
       {rawChanged && (
-        <p className="border-t border-black/10 pt-3 text-[12.5px] text-[#5f5d59]">
-          Normalized from <span className="font-mono text-[#1e1e1e]">{result.raw}</span> to{' '}
-          <span className="font-mono font-medium text-[#1e1e1e]">{result.value}</span>
+        <p className="m-0 border-t border-black/8 pt-3 text-[12.5px] text-copy">
+          Normalized from <span className="font-mono text-ink">{result.raw}</span> to{' '}
+          <span className="font-mono font-medium text-ink">{result.value}</span>
         </p>
       )}
 
       {result.issues.length > 0 && (
-        <ul className="grid gap-1.5 border-t border-black/10 pt-3">
+        <ul className="m-0 grid list-none gap-1.5 border-t border-black/8 p-0 pt-3">
           {result.issues.map((issue, index) => {
             const meta = SEVERITY_LABEL[issue.severity];
             return (
               <li
                 key={`${issue.segment}-${issue.span[0]}-${index}`}
-                className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 text-[12.5px] text-[#1e1e1e]"
+                className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 text-[12.5px] text-ink"
               >
-                <span className="font-mono text-[11px] font-medium text-[#5f5d59]">
+                <span className="font-mono text-[11px] font-medium text-copy">
                   {issue.segment}
                 </span>
                 <span className={cn('font-medium', meta.className)}>{meta.label}</span>
-                <span className="text-[#474643]">{issue.message}</span>
+                <span className="text-copy">{issue.message}</span>
               </li>
             );
           })}
         </ul>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-black/10 pt-3 text-[12px] text-[#5f5d59]">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-black/8 pt-3 text-[12px] text-copy">
         <span className="font-mono tabular-nums">
           Line {result.line}, {result.value.length} chars
           {result.duplicateOf !== null ? `, duplicate of line ${result.duplicateOf}` : ''}

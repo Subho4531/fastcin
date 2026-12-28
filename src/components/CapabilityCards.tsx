@@ -1,9 +1,13 @@
+import { ArrowUpRight } from 'lucide-react';
+
 import { DotMatrix } from '@/components/DotMatrix';
 import type { BatchSummary } from '@/core/types';
 import { COMPANY_TYPES } from '@/core/registries/companyTypes';
 import { ROC_CODES } from '@/core/registries/rocCodes';
 import { cn } from '@/lib/utils';
 import type { FilterKey } from '@/utils/filters';
+
+export type ReferenceTab = 'anatomy' | 'roc' | 'types';
 
 const TOTAL_ROC_CODES = Object.keys(ROC_CODES).length;
 const TOTAL_COMPANY_TYPES = Object.keys(COMPANY_TYPES).length;
@@ -13,124 +17,133 @@ interface CapabilityCardsProps {
   hasInput: boolean;
   activeFilter: FilterKey;
   onSelectFilter: (filter: FilterKey) => void;
-  onLoadSample: () => void;
-  onOpenReference: () => void;
-  onTriggerUpload: () => void;
+  onOpenReference: (tab: ReferenceTab) => void;
+}
+
+type FlagTone = 'flag--pine' | 'flag--amber' | 'flag--crimson';
+
+interface FlagSpec {
+  tone: FlagTone;
+  label: string;
+  value: string;
+  unit: string;
+  cta: string;
+  ariaLabel: string;
+  selected: boolean;
+  onClick: () => void;
 }
 
 /**
- * Three compact status flag tiles placed directly under the left-column hero heading.
- * Before validation they summarize registry coverage; after input they show live counts
- * and filter the results ledger on click.
+ * Three atmospheric flags under the hero headline.
+ * Before any input they summarize registry coverage and open the matching
+ * Format guide tab. Once identifiers exist they turn into live status
+ * filters (Valid / Warnings / Invalid) that filter and reveal the results.
  */
 export function CapabilityCards({
   summary,
   hasInput,
   activeFilter,
   onSelectFilter,
-  onLoadSample,
   onOpenReference,
-  onTriggerUpload,
 }: CapabilityCardsProps) {
-  const tiles = hasInput
+  const flags: FlagSpec[] = hasInput
     ? [
         {
-          key: 'valid' as const,
+          tone: 'flag--pine',
           label: 'Valid format',
-          value: String(summary.valid),
+          value: summary.valid.toLocaleString('en-US'),
           unit: 'ok',
-          toneClass: 'bg-[#9b2642] text-white',
-          ringClass: 'outline-[#1e1e1e]',
+          cta: 'View valid',
+          ariaLabel: `${summary.valid} valid ${summary.valid === 1 ? 'entry' : 'entries'}. Show valid results.`,
+          selected: activeFilter === 'valid',
           onClick: () => onSelectFilter('valid'),
         },
         {
-          key: 'warnings' as const,
+          tone: 'flag--amber',
           label: 'Rule warnings',
-          value: String(summary.warnings),
+          value: summary.warnings.toLocaleString('en-US'),
           unit: 'warn',
-          toneClass: 'bg-[#222220] text-white',
-          ringClass: 'outline-[#9b2642]',
+          cta: 'View warnings',
+          ariaLabel: `${summary.warnings} rule ${summary.warnings === 1 ? 'warning' : 'warnings'}. Show warnings.`,
+          selected: activeFilter === 'warnings',
           onClick: () => onSelectFilter('warnings'),
         },
         {
-          key: 'invalid' as const,
+          tone: 'flag--crimson',
           label: 'Invalid entries',
-          value: String(summary.invalid),
+          value: summary.invalid.toLocaleString('en-US'),
           unit: 'err',
-          toneClass: 'border border-black/14 bg-white text-[#1e1e1e]',
-          ringClass: 'outline-[#1e1e1e]',
+          cta: 'View invalid',
+          ariaLabel: `${summary.invalid} invalid ${summary.invalid === 1 ? 'entry' : 'entries'}. Show invalid results.`,
+          selected: activeFilter === 'invalid',
           onClick: () => onSelectFilter('invalid'),
         },
       ]
     : [
         {
-          key: 'valid' as const,
+          tone: 'flag--pine',
           label: 'ROC registry',
           value: String(TOTAL_ROC_CODES),
           unit: 'codes',
-          toneClass: 'bg-[#9b2642] text-white',
-          ringClass: 'outline-[#1e1e1e]',
-          onClick: onLoadSample,
+          cta: 'View codes',
+          ariaLabel: `ROC registry: ${TOTAL_ROC_CODES} MCA ROC codes. Open the ROC codes guide.`,
+          selected: false,
+          onClick: () => onOpenReference('roc'),
         },
         {
-          key: 'warnings' as const,
+          tone: 'flag--amber',
           label: 'CIN structure',
           value: '21',
           unit: 'chars',
-          toneClass: 'bg-[#222220] text-white',
-          ringClass: 'outline-[#9b2642]',
-          onClick: onOpenReference,
+          cta: 'View format',
+          ariaLabel: 'CIN structure: 21 characters across six segments. Open the format guide.',
+          selected: false,
+          onClick: () => onOpenReference('anatomy'),
         },
         {
-          key: 'invalid' as const,
+          tone: 'flag--crimson',
           label: 'Company types',
           value: String(TOTAL_COMPANY_TYPES),
           unit: 'types',
-          toneClass: 'border border-black/14 bg-white text-[#1e1e1e]',
-          ringClass: 'outline-[#1e1e1e]',
-          onClick: onTriggerUpload,
+          cta: 'View types',
+          ariaLabel: `Company types: ${TOTAL_COMPANY_TYPES} MCA company type codes. Open the company types guide.`,
+          selected: false,
+          onClick: () => onOpenReference('types'),
         },
       ];
 
   return (
-    <div
-      role="group"
-      aria-label={hasInput ? 'Validation status filters' : 'Registry overview'}
-      className="grid grid-cols-3 gap-2.5 sm:gap-3"
-    >
-      {tiles.map((tile) => {
-        const selected = hasInput && activeFilter === tile.key;
-        return (
+    // The container lives one level above the grid so the narrow-width queries
+    // can restyle the grid itself, not only its flags.
+    <div className="flags-scope">
+      <div
+        role="group"
+        aria-label={hasInput ? 'Batch status filters' : 'Registry reference'}
+        className="flags"
+      >
+        {flags.map((flag) => (
           <button
-            key={tile.key}
+            key={flag.tone}
             type="button"
-            aria-pressed={hasInput ? selected : undefined}
-            onClick={tile.onClick}
-            className={cn(
-              'flex min-h-[104px] min-w-0 cursor-pointer flex-col justify-between rounded-[10px] p-3 text-left transition-transform duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 active:scale-[0.98] sm:min-h-[112px] sm:p-3.5',
-              tile.toneClass,
-              selected && cn('outline-2 outline-offset-2', tile.ringClass),
-            )}
+            aria-label={flag.ariaLabel}
+            aria-pressed={hasInput ? flag.selected : undefined}
+            onClick={flag.onClick}
+            className={cn('flag enter-flag', flag.tone)}
           >
-            <span className="text-[11.5px] leading-tight font-medium opacity-92 sm:text-[12px]">
-              {tile.label}
-            </span>
-            <span className="mt-3 flex items-end gap-1.5">
-              <DotMatrix
-                text={tile.value}
-                pitchX={4.4}
-                pitchY={4}
-                radius={1.7}
-                className="h-[22px] w-auto shrink-0 sm:h-[26px]"
-                ariaLabel={`${tile.value} ${tile.unit}`}
-              />
-              <span className="pb-0.5 text-[11px] leading-none opacity-80 sm:text-[11.5px]">
-                {tile.unit}
+            <span className="flag-inner">
+              <span className="flag-label enter-flag-label">{flag.label}</span>
+              <span className="flag-readout enter-flag-readout" aria-hidden="true">
+                <DotMatrix text={flag.value} pitchX={4.7} pitchY={4.15} radius={1.95} />
+                <span className="flag-unit">{flag.unit}</span>
+              </span>
+              <span className="flag-cta enter-flag-cta" aria-hidden="true">
+                {flag.cta}
+                <ArrowUpRight strokeWidth={2.4} />
               </span>
             </span>
           </button>
-        );
-      })}
+        ))}
+      </div>
     </div>
   );
 }

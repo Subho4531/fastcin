@@ -18,7 +18,7 @@ interface FilterTabsProps {
   onExportJson: () => void;
 }
 
-/** Flat hairline toolbar: filter tabs, search field, and CSV/JSON export pills. */
+/** Transparent hairline toolbar: filter pills, search field, and CSV/JSON export pills. */
 export function FilterTabs({
   summary,
   query,
@@ -41,17 +41,17 @@ export function FilterTabs({
   }
 
   return (
-    <div className="flex flex-col gap-3 border-b border-black/12 bg-white px-4 py-3 sm:px-5 lg:flex-row lg:items-center lg:justify-between">
-      <div className="flex flex-wrap items-center gap-1.5">
-        <TabsList className="h-auto flex-wrap justify-start gap-1 border-0 bg-transparent p-0">
+    <div className="flex flex-col gap-3 px-4 py-3.5 sm:px-5 xl:flex-row xl:items-center xl:justify-between">
+      <div className="flex flex-wrap items-center gap-1">
+        <TabsList className="h-auto flex-wrap justify-start gap-1 rounded-none border-0 bg-transparent p-0">
           {tabs.map((tab) => (
             <TabsTrigger
               key={tab.key}
               value={tab.key}
-              className="h-9 gap-1.5 rounded-full border border-transparent px-3 text-[13px] font-medium text-[#474643] transition-colors hover:bg-[#f4f4f2] hover:text-[#1e1e1e] data-[state=active]:bg-[#1e1e1e] data-[state=active]:text-white"
+              className="h-8 gap-1.5 rounded-full px-3 text-[12.5px] font-medium text-copy shadow-none transition-[background-color,color] duration-150 ease-out hover:bg-black/5 hover:text-ink data-[state=active]:bg-ink data-[state=active]:text-white data-[state=active]:shadow-none"
             >
               <span>{tab.label}</span>
-              <span className="font-mono text-[11.5px] opacity-78 tabular-nums">
+              <span className="font-mono text-[11px] opacity-70 tabular-nums">
                 {tab.count.toLocaleString()}
               </span>
             </TabsTrigger>
@@ -72,10 +72,10 @@ export function FilterTabs({
       </div>
 
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-        <div className="relative w-full sm:w-[220px]">
+        <div className="relative w-full sm:w-[224px]">
           <Search
             aria-hidden="true"
-            className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-[#5f5d59]"
+            className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-copy"
           />
           <Input
             type="search"
@@ -83,14 +83,17 @@ export function FilterTabs({
             onChange={(event) => onQueryChange(event.target.value)}
             placeholder="Search code, state, ROC"
             aria-label="Search results"
-            className={cn('h-9 text-[13px]', query.length > 0 ? 'pr-8 pl-8.5' : 'pl-8.5')}
+            className={cn(
+              'h-9 text-[12.5px] [&::-webkit-search-cancel-button]:appearance-none',
+              query.length > 0 ? 'pr-8 pl-8.5' : 'pl-8.5',
+            )}
           />
           {query.length > 0 && (
             <button
               type="button"
               onClick={() => onQueryChange('')}
               aria-label="Clear search query"
-              className="absolute top-1/2 right-1.5 grid size-6 -translate-y-1/2 cursor-pointer place-items-center rounded text-[#5f5d59] hover:bg-black/6 hover:text-[#1e1e1e]"
+              className="absolute top-1/2 right-1.5 grid size-6 -translate-y-1/2 cursor-pointer place-items-center rounded-full text-copy transition-[background-color,color,transform] duration-150 ease-out hover:bg-black/8 hover:text-ink active:scale-95"
             >
               <X aria-hidden="true" className="size-3.5" />
             </button>
@@ -116,7 +119,7 @@ export function FilterTabs({
             disabled={visible === 0}
             aria-label={`Export ${visible} rows as JSON`}
             type="button"
-            className="h-9 px-3.5 text-[12.5px]"
+            className="h-9 flex-1 px-3.5 text-[12.5px] sm:flex-none"
           >
             Export JSON
           </Button>

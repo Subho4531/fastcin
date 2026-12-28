@@ -7,18 +7,29 @@
     <title>FastCIN — Check CIN and LLPIN batches</title>
     <meta
       name="description"
-      content="Validate Indian CINs, LLPINs, and FCRNs individually or in batches. Checks all 47 MCA ROC codes locally, marks invalid characters inline, and exports formula-safe CSV."
+      content="Validate Indian CINs, LLPINs, and FCRNs individually or in batches. Every character is decoded locally against 47 MCA ROC codes and 11 company types, marked inline, and exported as formula-safe CSV."
     />
+    <meta property="og:title" content="FastCIN — Check CIN and LLPIN batches" />
+    <meta
+      property="og:description"
+      content="Structural validation for Indian company identifiers. 47 MCA ROC codes and 11 company types decoded in your browser."
+    />
+    <meta property="og:type" content="website" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
     />
-    <link
-      rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%239b2642'/%3E%3Ctext x='16' y='21' font-family='monospace' font-size='13' font-weight='700' fill='white' text-anchor='middle'%3EFC%3C/text%3E%3C/svg%3E"
-    />
+    <script>
+      // One-shot entrance choreography. The static layout is the final state; CSS
+      // only animates while this class is present and never under reduced motion.
+      document.documentElement.classList.add('entrance-active');
+      window.__entranceFailsafe = window.setTimeout(function () {
+        document.documentElement.classList.remove('entrance-active');
+      }, 2600);
+    </script>
   </head>
   <body>
     <div id="root"></div>

@@ -82,15 +82,15 @@ export function VerifyRegistryButton({ results }: { results: ParseResult[] }) {
         className={cn(
           'min-w-0 text-[12px] leading-snug',
           phase.kind === 'unavailable' || phase.kind === 'limited'
-            ? 'text-[#8a4b08]'
+            ? 'text-warning'
             : phase.kind === 'done'
-              ? 'text-[#125841]'
-              : 'text-[#5f5d59]',
+              ? 'text-valid'
+              : 'text-copy',
         )}
       >
         {phase.kind === 'idle' &&
           (candidates.length > 0
-            ? `${candidates.length} valid unique IDs ready for live check`
+            ? `${candidates.length} valid unique ${candidates.length === 1 ? 'ID' : 'IDs'} ready for live check`
             : 'Local structural decode active')}
         {phase.kind === 'loading' && 'Contacting registry cache…'}
         {phase.kind === 'unavailable' && 'Registry check unavailable — showing structural decode'}
@@ -113,7 +113,7 @@ export function VerifyRegistryButton({ results }: { results: ParseResult[] }) {
         )}
         {phase.kind === 'loading'
           ? `Checking ${phase.done + 1}/${phase.total}…`
-          : 'Verify Live Registry'}
+          : 'Verify live registry'}
       </Button>
     </span>
   );

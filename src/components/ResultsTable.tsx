@@ -21,7 +21,7 @@ function getPrimaryIssue(result: ParseResult) {
   return null;
 }
 
-/** Desktop & tablet (≥ 768px) virtualized ledger matching the clean paper template. */
+/** Desktop & tablet (≥ 768px) virtualized ledger on the frosted results sheet. */
 export function ResultsTable({ results }: { results: ParseResult[] }) {
   const [openKeys, setOpenKeys] = useState<Set<string>>(() => new Set());
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -102,20 +102,20 @@ export function ResultsTable({ results }: { results: ParseResult[] }) {
                 onClick={() => toggleKey(rowKey)}
                 className={cn(
                   'cursor-pointer transition-colors duration-100',
-                  isOpen ? 'bg-[#f4f4f2]' : 'bg-white hover:bg-[#f8f8f6]',
+                  isOpen ? 'bg-[#f6f5f2]' : 'bg-white/55 hover:bg-white/85',
                 )}
               >
                 <TableCell className="align-top">
                   <div className="flex flex-col gap-1.5">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="w-5 shrink-0 font-mono text-[11.5px] tabular-nums text-[#5f5d59]">
+                      <span className="w-5 shrink-0 font-mono text-[11.5px] tabular-nums text-copy">
                         {result.line}
                       </span>
-                      <span className="text-[13.5px] font-medium tracking-[0.015em] whitespace-nowrap text-[#1e1e1e]">
+                      <span className="text-[13.5px] font-medium tracking-[0.015em] whitespace-nowrap text-ink">
                         <HighlightedCode value={result.value} issues={result.issues} />
                       </span>
                       {isFileSure && (
-                        <span className="rounded-[4px] border border-[#e2bfc8] bg-[#f7ecef] px-1.5 py-0.5 text-[10.5px] leading-none font-medium text-[#9b2642]">
+                        <span className="rounded-[5px] border border-crimson-border bg-crimson-soft px-1.5 py-0.5 text-[10.5px] leading-none font-medium text-crimson-deep">
                           FileSure
                         </span>
                       )}
@@ -124,9 +124,7 @@ export function ResultsTable({ results }: { results: ParseResult[] }) {
                       <p
                         className={cn(
                           'pl-[28px] text-[12px] leading-snug whitespace-normal',
-                          primaryIssue.issue.severity === 'ERROR'
-                            ? 'text-[#9b2642]'
-                            : 'text-[#8a4b08]',
+                          primaryIssue.issue.severity === 'ERROR' ? 'text-invalid' : 'text-warning',
                         )}
                       >
                         {primaryIssue.issue.message}
@@ -141,22 +139,22 @@ export function ResultsTable({ results }: { results: ParseResult[] }) {
                   <span className="inline-flex flex-wrap items-center gap-1.5">
                     <StatusPill status={result.status} size="sm" />
                     {result.duplicateOf !== null && (
-                      <span className="rounded-[4px] border border-black/12 bg-[#eae9e6] px-1.5 py-0.5 text-[10.5px] leading-none font-medium text-[#474643]">
+                      <span className="rounded-[5px] border border-neutral-border bg-neutral-soft px-1.5 py-0.5 text-[10.5px] leading-none font-medium text-copy">
                         Dup L{result.duplicateOf}
                       </span>
                     )}
                   </span>
                 </TableCell>
-                <TableCell className="align-top text-[13px] text-[#1e1e1e]">
+                <TableCell className="align-top text-[13px] text-ink">
                   {result.entityKind}
                 </TableCell>
-                <TableCell className="align-top text-[13px] text-[#474643]">
+                <TableCell className="align-top text-[13px] text-copy">
                   {result.listingStatus ?? '—'}
                 </TableCell>
                 <TableCell
                   className={cn(
                     'align-top text-[13px]',
-                    result.state === null ? 'text-[#5f5d59] italic' : 'text-[#1e1e1e]',
+                    result.state === null ? 'text-copy italic' : 'text-ink',
                   )}
                 >
                   {result.stateDisplay}
@@ -164,12 +162,12 @@ export function ResultsTable({ results }: { results: ParseResult[] }) {
                 <TableCell
                   className={cn(
                     'align-top text-[13px] tabular-nums',
-                    result.year !== null ? 'font-mono text-[#1e1e1e]' : 'text-[#5f5d59] italic',
+                    result.year !== null ? 'font-mono text-ink' : 'text-copy italic',
                   )}
                 >
                   {orDash(result.yearDisplay)}
                 </TableCell>
-                <TableCell className="align-top text-[13px] text-[#1e1e1e]">
+                <TableCell className="align-top text-[13px] text-ink">
                   {result.companyType ?? '—'}
                 </TableCell>
                 <TableCell className="px-2 text-center align-top">
@@ -182,13 +180,13 @@ export function ResultsTable({ results }: { results: ParseResult[] }) {
                       event.stopPropagation();
                       toggleKey(rowKey);
                     }}
-                    className="inline-grid size-8 cursor-pointer place-items-center rounded-[6px] text-[#5f5d59] hover:bg-black/8 hover:text-[#1e1e1e]"
+                    className="inline-grid size-9 cursor-pointer place-items-center rounded-full text-copy transition-[background-color,color,transform] duration-150 ease-out hover:bg-black/6 hover:text-ink active:scale-95"
                   >
                     <ChevronRight
                       aria-hidden="true"
                       className={cn(
-                        'size-4 transition-transform duration-150 ease-[cubic-bezier(0.16,1,0.3,1)]',
-                        isOpen && 'rotate-90 text-[#1e1e1e]',
+                        'size-4 transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)]',
+                        isOpen && 'rotate-90 text-ink',
                       )}
                     />
                   </button>
@@ -196,7 +194,7 @@ export function ResultsTable({ results }: { results: ParseResult[] }) {
               </TableRow>
 
               {isOpen && (
-                <TableRow id={detailId}>
+                <TableRow id={detailId} className="bg-[#efedea]">
                   <TableCell colSpan={8} className="h-auto p-0 whitespace-normal">
                     <RowDetail result={result} />
                   </TableCell>

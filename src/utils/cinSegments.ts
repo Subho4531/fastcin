@@ -3,12 +3,12 @@ import { lookupRoc } from '@/core/registries/rocCodes';
 import type { ParseResult, ValidationIssue } from '@/core/types';
 
 export type SegmentTone =
-  | 'blue'
+  | 'ink'
   | 'slate'
-  | 'emerald'
-  | 'violet'
+  | 'pine'
   | 'amber'
-  | 'sky'
+  | 'crimson'
+  | 'steel'
   | 'warning'
   | 'error'
   | 'neutral';
@@ -99,15 +99,15 @@ function formatPos([start, end]: [number, number]): string {
 }
 
 export const SEGMENT_TONE_CLASSES: Record<SegmentTone, string> = {
-  blue: 'border-[#d6cbe6] bg-[#f4eff9] text-[#563d7c]',
-  slate: 'border-[#d7d5d0] bg-[#f2f1ee] text-[#3a3835]',
-  emerald: 'border-[#b8dacb] bg-[#ecf5f1] text-[#125841]',
-  violet: 'border-[#e4c8d8] bg-[#f9eff4] text-[#7a3052]',
-  amber: 'border-[#edd0af] bg-[#fdf3e8] text-[#8f470c]',
-  sky: 'border-[#eac9be] bg-[#fbf1ed] text-[#8a3a24]',
-  warning: 'border-[#e5ba86] bg-[#fcecd8] text-[#8f470c] ring-1 ring-[#edd0af]',
-  error: 'border-[#e89fb0] bg-[#fce4e9] text-[#961d3a] ring-1 ring-[#efb8c4]',
-  neutral: 'border-[#d7d5d0] bg-[#f2f1ee] text-[#62605d]',
+  ink: 'border-[#d0cec9] bg-[#efede9] text-[#1c1b1a]',
+  slate: 'border-[#d6d4cf] bg-[#f3f2ef] text-[#403e3b]',
+  pine: 'border-[#bcd9cc] bg-[#e9f4ef] text-[#13523e]',
+  amber: 'border-[#e7cfa9] bg-[#faf1e2] text-[#7a420b]',
+  crimson: 'border-[#e6c0c9] bg-[#f9ebee] text-[#8a1f3b]',
+  steel: 'border-[#cbd2d6] bg-[#eef1f2] text-[#36454d]',
+  warning: 'border-[#e0aa66] bg-[#fdeed7] text-[#7a420b] ring-1 ring-[#e9c690]',
+  error: 'border-[#e08fa2] bg-[#fbe3e8] text-[#871d38] ring-1 ring-[#ecb3c0]',
+  neutral: 'border-[#d7d5d0] bg-[#f2f1ee] text-[#5f5d59]',
 };
 
 function resolveTone(base: SegmentTone, severity: 'ERROR' | 'WARNING' | null): SegmentTone {
@@ -156,7 +156,7 @@ export function decomposeIdentifier(result: ParseResult): DecodedSegment[] {
         detail:
           listingChars === 'L' ? 'Listed' : listingChars === 'U' ? 'Unlisted' : 'Invalid flag',
         positions: formatPos(bounds.listing),
-        tone: resolveTone('blue', listingSev),
+        tone: resolveTone('ink', listingSev),
         issueSeverity: listingSev,
       },
       {
@@ -174,7 +174,7 @@ export function decomposeIdentifier(result: ParseResult): DecodedSegment[] {
         label: 'State / ROC',
         detail: rocEntry ? rocEntry.roc : 'Unknown ROC',
         positions: formatPos(bounds.state),
-        tone: resolveTone('emerald', stateSev),
+        tone: resolveTone('pine', stateSev),
         issueSeverity: stateSev,
       },
       {
@@ -183,7 +183,7 @@ export function decomposeIdentifier(result: ParseResult): DecodedSegment[] {
         label: 'Year',
         detail: /^\d{4}$/.test(yearChars) ? `Inc. ${yearChars}` : 'Invalid year',
         positions: formatPos(bounds.year),
-        tone: resolveTone('violet', yearSev),
+        tone: resolveTone('amber', yearSev),
         issueSeverity: yearSev,
       },
       {
@@ -192,7 +192,7 @@ export function decomposeIdentifier(result: ParseResult): DecodedSegment[] {
         label: 'Company type',
         detail: typeEntry ? typeEntry.label : 'Unknown type',
         positions: formatPos(bounds.type),
-        tone: resolveTone('amber', typeSev),
+        tone: resolveTone('crimson', typeSev),
         issueSeverity: typeSev,
       },
       {
@@ -201,7 +201,7 @@ export function decomposeIdentifier(result: ParseResult): DecodedSegment[] {
         label: 'Serial no.',
         detail: /^\d{6}$/.test(regNoChars) ? '6-digit ROC seq.' : 'Invalid length/chars',
         positions: formatPos(bounds.regNo),
-        tone: resolveTone('sky', regNoSev),
+        tone: resolveTone('steel', regNoSev),
         issueSeverity: regNoSev,
       },
     ];
@@ -225,7 +225,7 @@ export function decomposeIdentifier(result: ParseResult): DecodedSegment[] {
         label: 'Prefix',
         detail: prefixRaw.length === 3 && /^[A-Z]+$/.test(prefixRaw) ? '3 letters' : 'Need 3 letters',
         positions: formatPos(prefixSpan),
-        tone: resolveTone('blue', prefixSev),
+        tone: resolveTone('ink', prefixSev),
         issueSeverity: prefixSev,
       },
       {
@@ -243,7 +243,7 @@ export function decomposeIdentifier(result: ParseResult): DecodedSegment[] {
         label: 'Sequence no.',
         detail: numberRaw.length === 4 && /^\d+$/.test(numberRaw) ? '4 digits' : 'Need 4 digits',
         positions: formatPos(numSpan),
-        tone: resolveTone('emerald', numSev),
+        tone: resolveTone('pine', numSev),
         issueSeverity: numSev,
       },
     ];
@@ -259,7 +259,7 @@ export function decomposeIdentifier(result: ParseResult): DecodedSegment[] {
         label: 'Prefix',
         detail: 'Foreign entity',
         positions: 'Pos 1',
-        tone: resolveTone('amber', prefixSev),
+        tone: resolveTone('crimson', prefixSev),
         issueSeverity: prefixSev,
       },
       {
@@ -268,7 +268,7 @@ export function decomposeIdentifier(result: ParseResult): DecodedSegment[] {
         label: 'Registration no.',
         detail: 'FCRN sequence',
         positions: formatPos([1, value.length]),
-        tone: resolveTone('sky', numSev),
+        tone: resolveTone('steel', numSev),
         issueSeverity: numSev,
       },
     ];
@@ -285,7 +285,7 @@ export const EXAMPLE_CIN_SEGMENTS: DecodedSegment[] = [
     label: 'Listing',
     detail: 'Listed / Unlisted',
     positions: 'Pos 1',
-    tone: 'blue',
+    tone: 'ink',
     issueSeverity: null,
   },
   {
@@ -303,7 +303,7 @@ export const EXAMPLE_CIN_SEGMENTS: DecodedSegment[] = [
     label: 'State / ROC',
     detail: 'Maharashtra (Mumbai)',
     positions: 'Pos 7–8',
-    tone: 'emerald',
+    tone: 'pine',
     issueSeverity: null,
   },
   {
@@ -312,7 +312,7 @@ export const EXAMPLE_CIN_SEGMENTS: DecodedSegment[] = [
     label: 'Year',
     detail: 'Incorporation year',
     positions: 'Pos 9–12',
-    tone: 'violet',
+    tone: 'amber',
     issueSeverity: null,
   },
   {
@@ -321,7 +321,7 @@ export const EXAMPLE_CIN_SEGMENTS: DecodedSegment[] = [
     label: 'Type',
     detail: 'Public Limited',
     positions: 'Pos 13–15',
-    tone: 'amber',
+    tone: 'crimson',
     issueSeverity: null,
   },
   {
@@ -330,7 +330,7 @@ export const EXAMPLE_CIN_SEGMENTS: DecodedSegment[] = [
     label: 'Serial No.',
     detail: 'ROC sequence (6 digits)',
     positions: 'Pos 16–21',
-    tone: 'sky',
+    tone: 'steel',
     issueSeverity: null,
   },
 ];
