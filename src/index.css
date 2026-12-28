@@ -1,0 +1,230 @@
+@import 'tailwindcss';
+
+/* ---------- FastCIN — flat warm paper & crimson minimalist tokens ---------- */
+@theme {
+  --font-sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial,
+    sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  /* Paper stage & flat hairline surfaces (no violet, no glass blur, no border+shadow clash) */
+  --color-paper: #ececeb;
+  --color-background: #ececeb;
+  --color-canvas: #ececeb;
+  --color-card: #ffffff;
+  --color-card-foreground: #1e1e1e;
+  --color-surface: #f4f4f2;
+  --color-surface-subtle: #f8f8f6;
+  --color-surface-dark: #222220;
+  --color-muted: #f4f4f2;
+  --color-border: rgba(30, 30, 30, 0.12);
+  --color-border-strong: rgba(30, 30, 30, 0.24);
+  --color-input: rgba(30, 30, 30, 0.22);
+  --color-ring: #9b2642;
+
+  /* Ink & copy hierarchy */
+  --color-foreground: #1e1e1e;
+  --color-ink: #1e1e1e;
+  --color-copy: #474643;
+  --color-muted-foreground: #474643;
+  --color-subtle-foreground: #5f5d59;
+  --color-text-muted: #787570;
+
+  /* Primary & single committed crimson accent */
+  --color-primary: #1e1e1e;
+  --color-primary-hover: #0c0c0c;
+  --color-primary-foreground: #ffffff;
+
+  --color-accent: #9b2642;
+  --color-accent-foreground: #7f1e36;
+  --color-accent-soft: #f7ecef;
+  --color-accent-border: #e2bfc8;
+
+  /* Semantic validation tones (live states only) */
+  --color-valid: #125841;
+  --color-valid-soft: #ebf4f0;
+  --color-valid-border: #b6d8c9;
+  --color-valid-indicator: #187757;
+
+  --color-warning: #8a4b08;
+  --color-warning-soft: #f9f0e3;
+  --color-warning-border: #e6cba7;
+  --color-warning-indicator: #c46214;
+
+  --color-invalid: #9b2642;
+  --color-invalid-soft: #f9eaee;
+  --color-invalid-border: #e2b5c0;
+  --color-invalid-indicator: #9b2642;
+
+  --color-neutral-soft: #eae9e6;
+  --color-neutral-border: #d5d3ce;
+
+  /* Motion */
+  --ease-out-snappy: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  * {
+    box-sizing: border-box;
+    border-color: var(--color-border);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    overflow-x: clip;
+    background-color: var(--color-paper);
+    scroll-padding-top: 4rem;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    margin: 0;
+    overflow-x: clip;
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: geometricPrecision;
+  }
+
+  code,
+  pre,
+  kbd,
+  samp,
+  .font-mono {
+    font-variant-ligatures: none;
+    font-variant-numeric: tabular-nums;
+  }
+
+  ::selection {
+    background: rgba(155, 38, 66, 0.14);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* Inline character-span highlights */
+@utility issue-underline {
+  background-color: #f9eaee;
+  color: #9b2642;
+  text-decoration-line: underline;
+  text-decoration-style: wavy;
+  text-decoration-color: #9b2642;
+  text-underline-offset: 2px;
+  text-decoration-thickness: 1.25px;
+  border-radius: 2px;
+  padding-inline: 2px;
+}
+
+@utility issue-underline-warning {
+  background-color: #f9f0e3;
+  color: #8a4b08;
+  text-decoration-line: underline;
+  text-decoration-style: wavy;
+  text-decoration-color: #c46214;
+  text-underline-offset: 2px;
+  text-decoration-thickness: 1.25px;
+  border-radius: 2px;
+  padding-inline: 2px;
+}
+
+/* Nav link underline draw */
+.nav-underline {
+  position: relative;
+}
+.nav-underline::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 6px;
+  height: 1.5px;
+  background: #1e1e1e;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 180ms var(--ease-out-snappy);
+}
+.nav-underline:hover::after {
+  transform: scaleX(1);
+}
+
+/* One-shot subtle entrance */
+@keyframes enter-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.enter-hero-left {
+  animation: enter-up 440ms var(--ease-out-snappy) both;
+}
+.enter-hero-right {
+  animation: enter-up 480ms var(--ease-out-snappy) 70ms both;
+}
+
+/* Native <dialog> transitions */
+dialog.fastcin-dialog {
+  opacity: 0;
+  transform: scale(0.97) translateY(6px);
+  transition:
+    opacity 180ms var(--ease-out-snappy),
+    transform 180ms var(--ease-out-snappy),
+    overlay 180ms allow-discrete,
+    display 180ms allow-discrete;
+}
+
+dialog.fastcin-dialog[open] {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+}
+
+@starting-style {
+  dialog.fastcin-dialog[open] {
+    opacity: 0;
+    transform: scale(0.97) translateY(6px);
+  }
+}
+
+dialog.fastcin-dialog::backdrop {
+  background-color: rgb(20 20 18 / 0);
+  transition:
+    background-color 180ms var(--ease-out-snappy),
+    overlay 180ms allow-discrete,
+    display 180ms allow-discrete;
+}
+
+dialog.fastcin-dialog[open]::backdrop {
+  background-color: rgb(20 20 18 / 0.36);
+}
+
+@starting-style {
+  dialog.fastcin-dialog[open]::backdrop {
+    background-color: rgb(20 20 18 / 0);
+  }
+}

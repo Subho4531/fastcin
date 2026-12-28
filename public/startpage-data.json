@@ -1,0 +1,576 @@
+{
+  "text": "L17110MH1973PLC019786\nU74999MH2020PTC123456\nU74999MR2026PTC123456\nU72900KA2019PTC087654\nU85110DL2015NPL267890\nU65990TG2021PLC190001\nU01100MH2014OPC123456\nU74999UW2026PTC123456\nL74999MH2020PTC123456\nF12345\nAAA-1234\nAAB–1234\nCIN: U74999PN2018PTC178123\n\"U74999TN2016PTC099887\"\nU74999MH2020PTC12345\nL74999MH2005OPC001122\nU74999MH2031PTC123456\nU74999ZZ2019PTC123456\nUABCDE2019PTC123456\nAA-1234\nU72900KA2019PTC087654\nhello world",
+  "result": {
+    "results": [
+      {
+        "line": 1,
+        "raw": "L17110MH1973PLC019786",
+        "value": "L17110MH1973PLC019786",
+        "entityKind": "Company",
+        "status": "Valid Format",
+        "listingStatus": "Listed",
+        "state": "Maharashtra",
+        "roc": "ROC Mumbai",
+        "stateDisplay": "Maharashtra (ROC Mumbai)",
+        "year": 1973,
+        "yearDisplay": "1973",
+        "companyType": "Public Limited",
+        "issues": [],
+        "duplicateOf": null
+      },
+      {
+        "line": 2,
+        "raw": "U74999MH2020PTC123456",
+        "value": "U74999MH2020PTC123456",
+        "entityKind": "Company",
+        "status": "Valid Format",
+        "listingStatus": "Unlisted",
+        "state": "Maharashtra",
+        "roc": "ROC Mumbai",
+        "stateDisplay": "Maharashtra (ROC Mumbai)",
+        "year": 2020,
+        "yearDisplay": "2020",
+        "companyType": "Private Limited",
+        "issues": [],
+        "duplicateOf": null
+      },
+      {
+        "line": 3,
+        "raw": "U74999MR2026PTC123456",
+        "value": "U74999MR2026PTC123456",
+        "entityKind": "Company",
+        "status": "Valid Format",
+        "listingStatus": "Unlisted",
+        "state": "Maharashtra",
+        "roc": "ROC Mumbai-II",
+        "stateDisplay": "Maharashtra (ROC Mumbai-II)",
+        "year": 2026,
+        "yearDisplay": "2026",
+        "companyType": "Private Limited",
+        "issues": [],
+        "duplicateOf": null
+      },
+      {
+        "line": 4,
+        "raw": "U72900KA2019PTC087654",
+        "value": "U72900KA2019PTC087654",
+        "entityKind": "Company",
+        "status": "Valid Format",
+        "listingStatus": "Unlisted",
+        "state": "Karnataka",
+        "roc": "ROC Bangalore",
+        "stateDisplay": "Karnataka (ROC Bangalore)",
+        "year": 2019,
+        "yearDisplay": "2019",
+        "companyType": "Private Limited",
+        "issues": [],
+        "duplicateOf": null
+      },
+      {
+        "line": 5,
+        "raw": "U85110DL2015NPL267890",
+        "value": "U85110DL2015NPL267890",
+        "entityKind": "Company",
+        "status": "Valid Format",
+        "listingStatus": "Unlisted",
+        "state": "Delhi",
+        "roc": "ROC Delhi",
+        "stateDisplay": "Delhi (ROC Delhi)",
+        "year": 2015,
+        "yearDisplay": "2015",
+        "companyType": "Section 8 / Not-for-Profit",
+        "issues": [],
+        "duplicateOf": null
+      },
+      {
+        "line": 6,
+        "raw": "U65990TG2021PLC190001",
+        "value": "U65990TG2021PLC190001",
+        "entityKind": "Company",
+        "status": "Valid Format",
+        "listingStatus": "Unlisted",
+        "state": "Telangana",
+        "roc": "ROC Hyderabad",
+        "stateDisplay": "Telangana (ROC Hyderabad)",
+        "year": 2021,
+        "yearDisplay": "2021",
+        "companyType": "Public Limited",
+        "issues": [],
+        "duplicateOf": null
+      },
+      {
+        "line": 7,
+        "raw": "U01100MH2014OPC123456",
+        "value": "U01100MH2014OPC123456",
+        "entityKind": "Company",
+        "status": "Valid Format",
+        "listingStatus": "Unlisted",
+        "state": "Maharashtra",
+        "roc": "ROC Mumbai",
+        "stateDisplay": "Maharashtra (ROC Mumbai)",
+        "year": 2014,
+        "yearDisplay": "2014",
+        "companyType": "One Person Company",
+        "issues": [],
+        "duplicateOf": null
+      },
+      {
+        "line": 8,
+        "raw": "U74999UW2026PTC123456",
+        "value": "U74999UW2026PTC123456",
+        "entityKind": "Company",
+        "status": "Valid Format",
+        "listingStatus": "Unlisted",
+        "state": "Uttar Pradesh",
+        "roc": "ROC UP-II (Noida)",
+        "stateDisplay": "Uttar Pradesh (ROC UP-II (Noida))",
+        "year": 2026,
+        "yearDisplay": "2026",
+        "companyType": "Private Limited",
+        "issues": [],
+        "duplicateOf": null
+      },
+      {
+        "line": 9,
+        "raw": "L74999MH2020PTC123456",
+        "value": "L74999MH2020PTC123456",
+        "entityKind": "Company",
+        "status": "Valid with Warning",
+        "listingStatus": "Listed",
+        "state": "Maharashtra",
+        "roc": "ROC Mumbai",
+        "stateDisplay": "Maharashtra (ROC Mumbai)",
+        "year": 2020,
+        "yearDisplay": "2020",
+        "companyType": "Private Limited",
+        "issues": [
+          {
+            "segment": "LISTING",
+            "severity": "WARNING",
+            "span": [
+              0,
+              1
+            ],
+            "message": "Listed Private Limited companies are uncommon (usually only debt-listed)."
+          }
+        ],
+        "duplicateOf": null
+      },
+      {
+        "line": 10,
+        "raw": "F12345",
+        "value": "F12345",
+        "entityKind": "Foreign Company (FCRN)",
+        "status": "Valid Format",
+        "listingStatus": null,
+        "state": null,
+        "roc": null,
+        "stateDisplay": "Not encoded in FCRN",
+        "year": null,
+        "yearDisplay": "Not encoded in FCRN",
+        "companyType": "Foreign Company",
+        "issues": [],
+        "duplicateOf": null
+      },
+      {
+        "line": 11,
+        "raw": "AAA-1234",
+        "value": "AAA-1234",
+        "entityKind": "LLP",
+        "status": "Valid Format",
+        "listingStatus": "Not Applicable",
+        "state": null,
+        "roc": null,
+        "stateDisplay": "Not encoded in LLPIN",
+        "year": null,
+        "yearDisplay": "Not encoded in LLPIN",
+        "companyType": "Limited Liability Partnership",
+        "issues": [],
+        "duplicateOf": null
+      },
+      {
+        "line": 12,
+        "raw": "AAB–1234",
+        "value": "AAB-1234",
+        "entityKind": "LLP",
+        "status": "Valid Format",
+        "listingStatus": "Not Applicable",
+        "state": null,
+        "roc": null,
+        "stateDisplay": "Not encoded in LLPIN",
+        "year": null,
+        "yearDisplay": "Not encoded in LLPIN",
+        "companyType": "Limited Liability Partnership",
+        "issues": [
+          {
+            "segment": "FORMAT",
+            "severity": "INFO",
+            "span": [
+              0,
+              8
+            ],
+            "message": "Normalized a Unicode dash to \"-\"."
+          }
+        ],
+        "duplicateOf": null
+      },
+      {
+        "line": 13,
+        "raw": "CIN: U74999PN2018PTC178123",
+        "value": "U74999PN2018PTC178123",
+        "entityKind": "Company",
+        "status": "Valid Format",
+        "listingStatus": "Unlisted",
+        "state": "Maharashtra",
+        "roc": "ROC Pune",
+        "stateDisplay": "Maharashtra (ROC Pune)",
+        "year": 2018,
+        "yearDisplay": "2018",
+        "companyType": "Private Limited",
+        "issues": [
+          {
+            "segment": "FORMAT",
+            "severity": "INFO",
+            "span": [
+              0,
+              21
+            ],
+            "message": "Removed the list prefix (e.g. \"CIN:\")."
+          }
+        ],
+        "duplicateOf": null
+      },
+      {
+        "line": 14,
+        "raw": "\"U74999TN2016PTC099887\"",
+        "value": "U74999TN2016PTC099887",
+        "entityKind": "Company",
+        "status": "Valid Format",
+        "listingStatus": "Unlisted",
+        "state": "Tamil Nadu",
+        "roc": "ROC Chennai",
+        "stateDisplay": "Tamil Nadu (ROC Chennai)",
+        "year": 2016,
+        "yearDisplay": "2016",
+        "companyType": "Private Limited",
+        "issues": [
+          {
+            "segment": "FORMAT",
+            "severity": "INFO",
+            "span": [
+              0,
+              21
+            ],
+            "message": "Removed surrounding quotes, commas, or whitespace."
+          }
+        ],
+        "duplicateOf": null
+      },
+      {
+        "line": 15,
+        "raw": "U74999MH2020PTC12345",
+        "value": "U74999MH2020PTC12345",
+        "entityKind": "Company",
+        "status": "Invalid",
+        "listingStatus": "Unlisted",
+        "state": "Maharashtra",
+        "roc": "ROC Mumbai",
+        "stateDisplay": "Maharashtra (ROC Mumbai)",
+        "year": 2020,
+        "yearDisplay": "2020",
+        "companyType": "Private Limited",
+        "issues": [
+          {
+            "segment": "LENGTH",
+            "severity": "INFO",
+            "span": [
+              0,
+              20
+            ],
+            "message": "CIN should be 21 characters but is 20; anchored on the year and company type."
+          },
+          {
+            "segment": "REG_NO",
+            "severity": "ERROR",
+            "span": [
+              15,
+              20
+            ],
+            "message": "registration number should be 6 characters but is 5."
+          }
+        ],
+        "duplicateOf": null
+      },
+      {
+        "line": 16,
+        "raw": "L74999MH2005OPC001122",
+        "value": "L74999MH2005OPC001122",
+        "entityKind": "Company",
+        "status": "Invalid",
+        "listingStatus": "Listed",
+        "state": "Maharashtra",
+        "roc": "ROC Mumbai",
+        "stateDisplay": "Maharashtra (ROC Mumbai)",
+        "year": 2005,
+        "yearDisplay": "2005",
+        "companyType": "One Person Company",
+        "issues": [
+          {
+            "segment": "TYPE",
+            "severity": "ERROR",
+            "span": [
+              12,
+              15
+            ],
+            "message": "One Person Company (OPC) was introduced by the Companies Act, 2013; incorporation year 2005 is impossible."
+          },
+          {
+            "segment": "LISTING",
+            "severity": "ERROR",
+            "span": [
+              0,
+              1
+            ],
+            "message": "A One Person Company cannot be listed; the listing flag must be U."
+          }
+        ],
+        "duplicateOf": null
+      },
+      {
+        "line": 17,
+        "raw": "U74999MH2031PTC123456",
+        "value": "U74999MH2031PTC123456",
+        "entityKind": "Company",
+        "status": "Invalid",
+        "listingStatus": "Unlisted",
+        "state": "Maharashtra",
+        "roc": "ROC Mumbai",
+        "stateDisplay": "Maharashtra (ROC Mumbai)",
+        "year": 2031,
+        "yearDisplay": "2031",
+        "companyType": "Private Limited",
+        "issues": [
+          {
+            "segment": "YEAR",
+            "severity": "ERROR",
+            "span": [
+              8,
+              12
+            ],
+            "message": "Incorporation year 2031 is in the future (today it is 2026)."
+          }
+        ],
+        "duplicateOf": null
+      },
+      {
+        "line": 18,
+        "raw": "U74999ZZ2019PTC123456",
+        "value": "U74999ZZ2019PTC123456",
+        "entityKind": "Company",
+        "status": "Invalid",
+        "listingStatus": "Unlisted",
+        "state": null,
+        "roc": null,
+        "stateDisplay": "Unknown",
+        "year": 2019,
+        "yearDisplay": "2019",
+        "companyType": "Private Limited",
+        "issues": [
+          {
+            "segment": "STATE/ROC",
+            "severity": "ERROR",
+            "span": [
+              6,
+              8
+            ],
+            "message": "\"ZZ\" is not a recognised MCA ROC code."
+          }
+        ],
+        "duplicateOf": null
+      },
+      {
+        "line": 19,
+        "raw": "UABCDE2019PTC123456",
+        "value": "UABCDE2019PTC123456",
+        "entityKind": "Company",
+        "status": "Invalid",
+        "listingStatus": "Unlisted",
+        "state": null,
+        "roc": null,
+        "stateDisplay": "Unknown",
+        "year": null,
+        "yearDisplay": "Unknown",
+        "companyType": null,
+        "issues": [
+          {
+            "segment": "LENGTH",
+            "severity": "INFO",
+            "span": [
+              0,
+              19
+            ],
+            "message": "CIN should be 21 characters but is 19; anchored on the year and company type."
+          },
+          {
+            "segment": "NIC",
+            "severity": "ERROR",
+            "span": [
+              1,
+              6
+            ],
+            "message": "NIC activity code must be 5 digits. Possible OCR error: \"B\" → \"8\"."
+          },
+          {
+            "segment": "STATE/ROC",
+            "severity": "ERROR",
+            "span": [
+              6,
+              8
+            ],
+            "message": "state/ROC code must be 2 letters."
+          },
+          {
+            "segment": "YEAR",
+            "severity": "ERROR",
+            "span": [
+              8,
+              12
+            ],
+            "message": "year must be 4 digits."
+          },
+          {
+            "segment": "TYPE",
+            "severity": "ERROR",
+            "span": [
+              12,
+              15
+            ],
+            "message": "company type must be 3 letters."
+          },
+          {
+            "segment": "REG_NO",
+            "severity": "ERROR",
+            "span": [
+              15,
+              21
+            ],
+            "message": "registration number should be 6 characters but is 4."
+          }
+        ],
+        "duplicateOf": null
+      },
+      {
+        "line": 20,
+        "raw": "AA-1234",
+        "value": "AA-1234",
+        "entityKind": "LLP",
+        "status": "Invalid",
+        "listingStatus": "Not Applicable",
+        "state": null,
+        "roc": null,
+        "stateDisplay": "Not encoded in LLPIN",
+        "year": null,
+        "yearDisplay": "Not encoded in LLPIN",
+        "companyType": "Limited Liability Partnership",
+        "issues": [
+          {
+            "segment": "FORMAT",
+            "severity": "ERROR",
+            "span": [
+              0,
+              2
+            ],
+            "message": "LLPIN prefix should be 3 letters but is 2."
+          }
+        ],
+        "duplicateOf": null
+      },
+      {
+        "line": 21,
+        "raw": "U72900KA2019PTC087654",
+        "value": "U72900KA2019PTC087654",
+        "entityKind": "Company",
+        "status": "Valid Format",
+        "listingStatus": "Unlisted",
+        "state": "Karnataka",
+        "roc": "ROC Bangalore",
+        "stateDisplay": "Karnataka (ROC Bangalore)",
+        "year": 2019,
+        "yearDisplay": "2019",
+        "companyType": "Private Limited",
+        "issues": [
+          {
+            "segment": "FORMAT",
+            "severity": "INFO",
+            "span": [
+              0,
+              21
+            ],
+            "message": "Duplicate — first seen on line 4."
+          }
+        ],
+        "duplicateOf": 4
+      },
+      {
+        "line": 22,
+        "raw": "hello world",
+        "value": "HELLOWORLD",
+        "entityKind": "LLP",
+        "status": "Invalid",
+        "listingStatus": "Not Applicable",
+        "state": null,
+        "roc": null,
+        "stateDisplay": "Not encoded in LLPIN",
+        "year": null,
+        "yearDisplay": "Not encoded in LLPIN",
+        "companyType": "Limited Liability Partnership",
+        "issues": [
+          {
+            "segment": "FORMAT",
+            "severity": "INFO",
+            "span": [
+              0,
+              10
+            ],
+            "message": "Removed internal whitespace."
+          },
+          {
+            "segment": "FORMAT",
+            "severity": "ERROR",
+            "span": [
+              10,
+              10
+            ],
+            "message": "LLPIN must be a 3-letter prefix, a hyphen, then 4 digits (e.g. AAA-1234)."
+          },
+          {
+            "segment": "FORMAT",
+            "severity": "ERROR",
+            "span": [
+              0,
+              10
+            ],
+            "message": "LLPIN prefix should be 3 letters but is 10."
+          },
+          {
+            "segment": "FORMAT",
+            "severity": "ERROR",
+            "span": [
+              10,
+              10
+            ],
+            "message": "LLPIN number should be 4 digits but is 0."
+          }
+        ],
+        "duplicateOf": null
+      }
+    ],
+    "summary": {
+      "total": 22,
+      "valid": 14,
+      "warnings": 1,
+      "invalid": 7,
+      "duplicates": 1
+    }
+  }
+}

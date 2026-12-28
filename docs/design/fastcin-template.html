@@ -1,0 +1,2043 @@
+<!doctype html>
+<html lang="en" data-type="software">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="page-type" content="software" />
+  <meta name="site-kind" content="software" />
+  <meta name="theme-color" content="#ececeb" />
+  <title>FastCIN — Indian CIN and LLPIN batch validator</title>
+  <meta
+    name="description"
+    content="Paste Indian CINs, LLPINs, or FCRNs one per line. FastCIN validates every segment locally, marks invalid characters inline, and exports formula-safe CSV."
+  />
+  <meta property="og:title" content="FastCIN — Indian CIN and LLPIN batch validator" />
+  <meta
+    property="og:description"
+    content="Structural validation for 47 MCA ROC codes and 11 company types directly in your browser."
+  />
+  <meta property="og:type" content="website" />
+  <link
+    rel="icon"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%239b2642'/%3E%3Ctext x='16' y='21' font-family='monospace' font-size='13' font-weight='700' fill='white' text-anchor='middle'%3EFC%3C/text%3E%3C/svg%3E"
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"
+  />
+  <style>
+    /* =====================================================================
+       FastCIN — minimalist paper template
+       Applies design-taste-frontend and removes signs-of-ai-design:
+       - Paper neutral (#ececeb), ink (#1e1e1e), one committed accent (#9b2642).
+       - No violet/lavender, no glass blur, no multi-hue gradient rainbow,
+         no border + diffuse shadow clash, no buzzwords, no nested card soup.
+       - IBM Plex Sans for UI/prose; IBM Plex Mono strictly for IDs & counts.
+       - Sentence case with intent; verb + object buttons; varied border radii.
+       ===================================================================== */
+    :root {
+      --paper: #ececeb;
+      --surface: #ffffff;
+      --surface-muted: #f4f4f2;
+      --surface-dark: #222220;
+      --ink: #1e1e1e;
+      --copy: #474643;
+      --subtle: #5f5d59;
+      --line: rgba(30, 30, 30, 0.12);
+      --line-strong: rgba(30, 30, 30, 0.24);
+
+      /* Single committed accent inherited from the template's crimson dot-word */
+      --accent: #9b2642;
+      --accent-hover: #7f1e36;
+      --accent-soft: #f7ecef;
+      --accent-line: #e2bfc8;
+
+      /* Semantic validation tones (used only inside live validation states) */
+      --valid: #125841;
+      --valid-soft: #ebf4f0;
+      --valid-line: #b6d8c9;
+
+      --warn: #8a4b08;
+      --warn-soft: #f9f0e3;
+      --warn-line: #e6cba7;
+
+      --invalid: #9b2642;
+      --invalid-soft: #f9eaee;
+      --invalid-line: #e2b5c0;
+
+      /* Layout & radii (varied intentionally by element role) */
+      --max-w: 1200px;
+      --gutter: clamp(16px, 4vw, 48px);
+      --r-card: 10px;
+      --r-field: 6px;
+      --r-tag: 4px;
+      --r-pill: 999px;
+
+      /* Fonts */
+      --font-sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+      --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: clip;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      html { scroll-behavior: smooth; }
+    }
+
+    button, input, textarea { font: inherit; color: inherit; }
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-ligatures: none;
+      font-variant-numeric: tabular-nums;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Screen-reader only */
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    /* Skip link */
+    .skip-link {
+      position: fixed;
+      top: -100px;
+      left: 16px;
+      z-index: 200;
+      background: var(--ink);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: var(--r-field);
+      font-size: 13px;
+      font-weight: 500;
+      text-decoration: none;
+    }
+    .skip-link:focus { top: 12px; }
+
+    .wrap {
+      width: min(100% - (var(--gutter) * 2), var(--max-w));
+      margin-inline: auto;
+    }
+
+    /* =====================================================================
+       Header — minimal, two controls on the same edge lines as the page
+       ===================================================================== */
+    .site-header {
+      border-bottom: 1px solid var(--line);
+      background: var(--paper);
+    }
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      height: 58px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      text-decoration: none;
+      color: var(--ink);
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      min-height: 44px;
+    }
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 24px;
+      height: 24px;
+      border-radius: var(--r-tag);
+      background: var(--accent);
+      color: #fff;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+    .nav-link {
+      position: relative;
+      border: 0;
+      background: transparent;
+      padding: 10px 0;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--copy);
+      cursor: pointer;
+      text-decoration: none;
+      transition: color 150ms ease;
+    }
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 8px;
+      height: 1.5px;
+      background: var(--ink);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 180ms var(--ease-out);
+    }
+    .nav-link:hover { color: var(--ink); }
+    .nav-link:hover::after { transform: scaleX(1); }
+
+    /* =====================================================================
+       Buttons — single consistent pill system matching the template
+       ===================================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 38px;
+      padding: 0 16px;
+      border-radius: var(--r-pill);
+      border: 1px solid transparent;
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      cursor: pointer;
+      transition:
+        background-color 150ms ease,
+        border-color 150ms ease,
+        color 150ms ease,
+        transform 140ms var(--ease-out);
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary {
+      background: var(--ink);
+      color: #ffffff;
+    }
+    .btn-primary:hover { background: #0c0c0c; }
+    .btn-outline {
+      background: var(--surface);
+      border-color: var(--line-strong);
+      color: var(--ink);
+    }
+    .btn-outline:hover {
+      background: var(--surface-muted);
+      border-color: var(--ink);
+    }
+    .btn-quiet {
+      background: transparent;
+      color: var(--copy);
+      padding: 0 12px;
+    }
+    .btn-quiet:hover {
+      background: rgba(30, 30, 30, 0.06);
+      color: var(--ink);
+    }
+    .btn-on-dark {
+      background: #ffffff;
+      color: var(--ink);
+    }
+    .btn-on-dark:hover {
+      background: #f0efed;
+      transform: translateY(-1px);
+    }
+    .btn-on-dark:active { transform: scale(0.97); }
+    .btn-accent-pill {
+      background: var(--accent);
+      color: #ffffff;
+    }
+    .btn-accent-pill:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+    .btn-accent-pill:active { transform: scale(0.97); }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* =====================================================================
+       Screen 1 — Masthead, three solid template cards, and batch input
+       ===================================================================== */
+    .stage-top {
+      padding: clamp(28px, 3.6vw, 44px) 0 clamp(24px, 3vw, 36px);
+    }
+
+    .masthead {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 440px);
+      gap: clamp(18px, 4vw, 56px);
+      align-items: end;
+      margin-bottom: clamp(24px, 2.8vw, 34px);
+    }
+    .headline {
+      margin: 0;
+      font-size: clamp(32px, 4.2vw, 50px);
+      font-weight: 500;
+      line-height: 1.08;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+      overflow-wrap: break-word;
+      min-width: 0;
+    }
+    .headline-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.24em;
+    }
+    .dot-word {
+      display: inline-block;
+      color: var(--accent);
+      transform: translateY(0.05em);
+    }
+    .dot-word svg {
+      display: block;
+      height: 0.72em;
+      width: auto;
+      overflow: visible;
+    }
+    .intro {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.55;
+      color: var(--copy);
+      max-width: 44ch;
+    }
+
+    /* Three clean architectural cards echoing the template silhouette.
+       Crimson (one committed accent), warm charcoal, and hairline white.
+       No violet, no blur, no multi-hue gradients, no shadow + border clash. */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .metric-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 224px;
+      padding: 22px 24px 24px;
+      border-radius: var(--r-card);
+      transition: transform 180ms var(--ease-out);
+    }
+    .metric-card:hover { transform: translateY(-2px); }
+
+    .metric-card--crimson {
+      background: var(--accent);
+      color: #ffffff;
+    }
+    .metric-card--charcoal {
+      background: var(--surface-dark);
+      color: #ffffff;
+    }
+    .metric-card--paper {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--line);
+    }
+    .metric-card.is-selected {
+      outline: 2px solid var(--ink);
+      outline-offset: 2px;
+    }
+    .metric-card--charcoal.is-selected {
+      outline-color: var(--accent);
+    }
+
+    .card-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .card-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+    .card-meta {
+      font-size: 12px;
+      opacity: 0.78;
+      white-space: nowrap;
+    }
+    .metric-readout {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      margin: 18px 0 10px;
+    }
+    .metric-readout svg {
+      display: block;
+      height: 44px;
+      width: auto;
+      overflow: visible;
+    }
+    .metric-unit {
+      font-size: 18px;
+      font-weight: 400;
+      line-height: 1;
+      padding-bottom: 4px;
+      opacity: 0.85;
+    }
+    .card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    /* Card 1–3 consistent text & mobile rhythm */
+    .card-desc {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.4;
+      opacity: 0.88;
+      max-width: 22ch;
+    }
+    .metric-card--paper .card-desc {
+      color: var(--copy);
+      opacity: 1;
+    }
+
+    /* =====================================================================
+       Input sheet — single flat surface, clean hairline border, zero nesting
+       ===================================================================== */
+    .input-sheet {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--r-card);
+      overflow: hidden;
+    }
+    .input-sheet.is-dragging {
+      border-color: var(--accent);
+      outline: 2px solid var(--accent-soft);
+    }
+    .sheet-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--line);
+      background: var(--surface);
+    }
+    .sheet-label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .sheet-hint {
+      margin: 1px 0 0;
+      font-size: 12.5px;
+      color: var(--subtle);
+    }
+    .sheet-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .editor-grid {
+      position: relative;
+      display: grid;
+      grid-template-columns: 44px minmax(0, 1fr);
+      background: var(--surface);
+    }
+    .gutter {
+      padding: 14px 10px 14px 0;
+      border-right: 1px solid var(--line);
+      background: var(--surface-muted);
+      text-align: right;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 24px;
+      color: var(--subtle);
+      user-select: none;
+      overflow: hidden;
+    }
+    .editor-textarea {
+      width: 100%;
+      min-height: 168px;
+      border: 0;
+      padding: 14px 18px;
+      background: transparent;
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      line-height: 24px;
+      color: var(--ink);
+      resize: vertical;
+      outline: none;
+    }
+    .editor-textarea::placeholder { color: #7e7b76; }
+    .editor-textarea:focus-visible { outline: none; }
+    .editor-grid:focus-within {
+      box-shadow: inset 0 0 0 2px rgba(155, 38, 66, 0.25);
+    }
+    .sheet-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 10px 18px;
+      border-top: 1px solid var(--line);
+      background: var(--surface-muted);
+      font-size: 12.5px;
+      color: var(--subtle);
+    }
+    .file-input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .notice-bar {
+      padding: 8px 18px;
+      border-top: 1px solid var(--line);
+      font-size: 12.5px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    /* =====================================================================
+       Screen 2 — Results ledger (separate clean band on the same edges)
+       ===================================================================== */
+    .results-section {
+      padding: 28px 0 56px;
+      border-top: 1px solid var(--line);
+    }
+    .results-heading-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .section-h2 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+    .results-summary-note {
+      font-size: 13.5px;
+      color: var(--subtle);
+    }
+
+    .results-sheet {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--r-card);
+      overflow: hidden;
+    }
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--line);
+      background: var(--surface);
+    }
+    .filter-tabs {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 36px;
+      padding: 0 12px;
+      border: 1px solid transparent;
+      border-radius: var(--r-pill);
+      background: transparent;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--copy);
+      cursor: pointer;
+      transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+    }
+    .tab-btn:hover {
+      background: var(--surface-muted);
+      color: var(--ink);
+    }
+    .tab-btn.is-active {
+      background: var(--ink);
+      color: #ffffff;
+    }
+    .tab-count {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      opacity: 0.78;
+    }
+    .toolbar-right {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .search-wrap { position: relative; }
+    .search-label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .search-input {
+      height: 38px;
+      width: 220px;
+      max-width: 100%;
+      padding: 0 12px;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--r-field);
+      background: var(--surface);
+      font-size: 13px;
+      color: var(--ink);
+      transition: border-color 140ms ease;
+    }
+    .search-input::placeholder { color: #7e7b76; }
+    .search-input:hover { border-color: var(--ink); }
+
+    /* Desktop table */
+    .table-wrap { overflow-x: auto; }
+    .ledger {
+      width: 100%;
+      min-width: 880px;
+      border-collapse: collapse;
+    }
+    .ledger th {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--line);
+      background: var(--surface-muted);
+      text-align: left;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--subtle);
+      white-space: nowrap;
+    }
+    .ledger th:first-child,
+    .ledger td:first-child { padding-left: 18px; }
+    .ledger th:last-child,
+    .ledger td:last-child { padding-right: 18px; }
+    .ledger-row {
+      cursor: pointer;
+      border-bottom: 1px solid var(--line);
+      transition: background-color 120ms ease;
+    }
+    .ledger-row:hover { background: #f8f8f6; }
+    .ledger-row.is-open { background: var(--surface-muted); }
+    .ledger td {
+      padding: 13px 14px;
+      font-size: 13.5px;
+      vertical-align: top;
+    }
+    .id-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .id-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .row-num {
+      width: 20px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--subtle);
+    }
+    .id-code {
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--ink);
+      letter-spacing: 0.015em;
+    }
+    .easter-tag {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: var(--r-tag);
+      border: 1px solid var(--accent-line);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 500;
+      line-height: 1.2;
+    }
+    .inline-reason {
+      padding-left: 28px;
+      margin: 0;
+      font-size: 12.5px;
+      line-height: 1.4;
+    }
+    .inline-reason.is-error { color: var(--invalid); }
+    .inline-reason.is-warn { color: var(--warn); }
+
+    /* Inline regex101-style wavy underlines */
+    .slice-err {
+      background: var(--invalid-soft);
+      color: var(--invalid);
+      text-decoration: underline wavy var(--invalid) 1.25px;
+      text-underline-offset: 2px;
+      border-radius: 2px;
+      padding: 0 2px;
+    }
+    .slice-warn {
+      background: var(--warn-soft);
+      color: var(--warn);
+      text-decoration: underline wavy #c46214 1.25px;
+      text-underline-offset: 2px;
+      border-radius: 2px;
+      padding: 0 2px;
+    }
+
+    /* Status tags (4px radius, deliberately distinct from pill buttons) */
+    .status-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 8px;
+      border-radius: var(--r-tag);
+      border: 1px solid transparent;
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+    .status-tag.is-valid {
+      background: var(--valid-soft);
+      border-color: var(--valid-line);
+      color: var(--valid);
+    }
+    .status-tag.is-warn {
+      background: var(--warn-soft);
+      border-color: var(--warn-line);
+      color: var(--warn);
+    }
+    .status-tag.is-invalid {
+      background: var(--invalid-soft);
+      border-color: var(--invalid-line);
+      color: var(--invalid);
+    }
+
+    .not-encoded {
+      color: var(--subtle);
+      font-style: italic;
+    }
+    .row-toggle-btn {
+      width: 32px;
+      height: 32px;
+      border: 0;
+      border-radius: var(--r-field);
+      background: transparent;
+      color: var(--subtle);
+      cursor: pointer;
+      display: inline-grid;
+      place-items: center;
+      transition: background-color 140ms ease, color 140ms ease;
+    }
+    .row-toggle-btn:hover {
+      background: rgba(30, 30, 30, 0.08);
+      color: var(--ink);
+    }
+    .row-toggle-btn svg {
+      transition: transform 160ms var(--ease-out);
+    }
+    .ledger-row.is-open .row-toggle-btn svg {
+      transform: rotate(90deg);
+      color: var(--ink);
+    }
+
+    /* Expanded segment ruler row (flat drafting style, zero nested boxes) */
+    .detail-row td {
+      padding: 0;
+      background: var(--surface-muted);
+      border-bottom: 1px solid var(--line-strong);
+    }
+    .detail-inner {
+      padding: 16px 18px 18px 46px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .segment-ruler {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .segment-ruler.is-short {
+      grid-template-columns: repeat(auto-fit, minmax(120px, 180px));
+    }
+    .seg-item {
+      border-top: 2px solid var(--line-strong);
+      padding-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .seg-item.is-accent { border-top-color: var(--ink); }
+    .seg-item.is-error { border-top-color: var(--invalid); }
+    .seg-item.is-warn { border-top-color: #c46214; }
+    .seg-chars {
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--ink);
+      word-break: break-word;
+    }
+    .seg-item.is-error .seg-chars { color: var(--invalid); }
+    .seg-item.is-warn .seg-chars { color: var(--warn); }
+    .seg-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink);
+    }
+    .seg-detail {
+      font-size: 12px;
+      color: var(--subtle);
+    }
+    .detail-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--line);
+      font-size: 12.5px;
+      color: var(--subtle);
+    }
+
+    /* Mobile stacked cards (< 768px) */
+    .mobile-cards { display: none; }
+    .m-card {
+      padding: 16px;
+      border-bottom: 1px solid var(--line);
+    }
+    .m-card:last-child { border-bottom: 0; }
+    .m-card-btn {
+      width: 100%;
+      border: 0;
+      padding: 0;
+      background: transparent;
+      text-align: left;
+      cursor: pointer;
+    }
+    .m-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .m-grid {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 14px;
+      font-size: 13px;
+    }
+    .m-field-label {
+      display: block;
+      font-size: 11.5px;
+      color: var(--subtle);
+    }
+
+    .empty-results {
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--copy);
+      font-size: 14px;
+    }
+
+    /* =====================================================================
+       Footer — one quiet honest line
+       ===================================================================== */
+    .site-footer {
+      border-top: 1px solid var(--line);
+      padding: 20px 0 28px;
+      color: var(--subtle);
+      font-size: 12.5px;
+    }
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px 20px;
+    }
+
+    /* =====================================================================
+       Format reference dialog
+       ===================================================================== */
+    dialog.ref-dialog {
+      margin: auto;
+      padding: 0;
+      width: min(92vw, 720px);
+      max-height: 680px;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--r-card);
+      background: var(--surface);
+      color: var(--ink);
+    }
+    dialog.ref-dialog::backdrop {
+      background: rgba(20, 20, 18, 0.36);
+    }
+    .ref-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--line);
+    }
+    .ref-head h2 { margin: 0; font-size: 16px; font-weight: 600; }
+    .ref-head p { margin: 3px 0 0; font-size: 13px; color: var(--subtle); }
+    .ref-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 10px 22px;
+      border-bottom: 1px solid var(--line);
+      background: var(--surface-muted);
+    }
+    .ref-body {
+      padding: 18px 22px 22px;
+      overflow-y: auto;
+      max-height: 520px;
+    }
+    .ref-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .ref-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--line);
+      font-size: 12.5px;
+    }
+    .ref-code {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      font-size: 12px;
+      color: var(--accent);
+      min-width: 28px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(12px);
+      background: var(--ink);
+      color: #ffffff;
+      padding: 9px 16px;
+      border-radius: var(--r-pill);
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 160ms ease, transform 180ms var(--ease-out);
+      z-index: 250;
+    }
+    .toast.is-open {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* One-shot subtle hero entrance */
+    @keyframes enter-up {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    [data-enter] { animation: enter-up 460ms var(--ease-out) both; }
+    .cards[data-enter] { animation-delay: 80ms; }
+
+    /* Responsive breakpoints */
+    @media (max-width: 960px) {
+      .masthead { grid-template-columns: 1fr; gap: 14px; }
+      .cards { grid-template-columns: 1fr; }
+      .metric-card { min-height: 176px; }
+      .segment-ruler { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 767px) {
+      .table-wrap { display: none; }
+      .mobile-cards { display: block; }
+      .btn { min-height: 44px; }
+      .tab-btn { min-height: 40px; }
+      .search-input { width: 100%; min-height: 44px; }
+      .toolbar-right { width: 100%; }
+      .search-wrap { flex: 1 1 100%; }
+      .segment-ruler { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .detail-inner { padding: 14px 16px 16px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#main">
+        <span class="brand-mark" aria-hidden="true">FC</span>
+        <span>FastCIN</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <button type="button" class="nav-link" id="openRefBtn">Format guide</button>
+        <a class="nav-link" href="#results" id="navResultsLink">Results</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="stage-top" aria-label="Batch checker workspace">
+      <div class="wrap">
+        <div class="masthead" data-enter>
+          <h1 class="headline">
+            <span class="headline-row">
+              <span>Check</span>
+              <span class="dot-word" id="heroDotWord" aria-label="CIN"></span>
+            </span>
+            <span>and LLPIN batches</span>
+          </h1>
+          <p class="intro">
+            Paste one identifier per line. FastCIN validates all 47 MCA ROC codes locally,
+            highlights invalid characters inline, and exports formula-safe CSV.
+          </p>
+        </div>
+
+        <div class="cards" data-enter id="metricCards" aria-label="Validation summary">
+          <!-- Card 1: Crimson accent -->
+          <article class="metric-card metric-card--crimson" id="card1">
+            <div class="card-head">
+              <h2 class="card-title" id="card1Title">Valid format</h2>
+              <span class="card-meta" id="card1Meta">Structural check</span>
+            </div>
+            <div class="metric-readout">
+              <span id="card1Dots"></span>
+              <span class="metric-unit" id="card1Unit">ok</span>
+            </div>
+            <div class="card-foot">
+              <p class="card-desc" id="card1Desc">Passed every structural rule.</p>
+              <button type="button" class="btn btn-on-dark" id="card1Btn">View valid</button>
+            </div>
+          </article>
+
+          <!-- Card 2: Warm charcoal -->
+          <article class="metric-card metric-card--charcoal" id="card2">
+            <div class="card-head">
+              <h2 class="card-title" id="card2Title">Rule warnings</h2>
+              <span class="card-meta" id="card2Meta">Cross-field</span>
+            </div>
+            <div class="metric-readout">
+              <span id="card2Dots"></span>
+              <span class="metric-unit" id="card2Unit">warn</span>
+            </div>
+            <div class="card-foot">
+              <p class="card-desc" id="card2Desc">Unusual pairs to review.</p>
+              <button type="button" class="btn btn-on-dark" id="card2Btn">View warnings</button>
+            </div>
+          </article>
+
+          <!-- Card 3: Crisp flat paper white -->
+          <article class="metric-card metric-card--paper" id="card3">
+            <div class="card-head">
+              <h2 class="card-title" id="card3Title">Invalid entries</h2>
+              <span class="card-meta" id="card3Meta">Inline spans</span>
+            </div>
+            <div class="metric-readout">
+              <span id="card3Dots"></span>
+              <span class="metric-unit" id="card3Unit">err</span>
+            </div>
+            <div class="card-foot">
+              <p class="card-desc" id="card3Desc">Exact broken characters marked.</p>
+              <button type="button" class="btn btn-accent-pill" id="card3Btn">See errors</button>
+            </div>
+          </article>
+        </div>
+
+        <div class="input-sheet" id="dropZone">
+          <div class="sheet-bar">
+            <div>
+              <label class="sheet-label" for="batchInput">Batch input</label>
+              <p class="sheet-hint">One CIN, LLPIN, or FCRN per line, or drop a CSV or TXT file.</p>
+            </div>
+            <div class="sheet-actions">
+              <button type="button" class="btn btn-outline" id="sampleBtn">Load sample batch</button>
+              <button type="button" class="btn btn-outline" id="uploadBtn">Upload CSV file</button>
+              <button type="button" class="btn btn-quiet" id="clearBtn">Clear input</button>
+              <input class="file-input" type="file" id="fileInput" accept=".csv,.txt,text/csv,text/plain" aria-label="Upload a CSV or TXT file" />
+            </div>
+          </div>
+
+          <div class="editor-grid">
+            <div class="gutter" id="lineGutter" aria-hidden="true"></div>
+            <textarea
+              class="editor-textarea"
+              id="batchInput"
+              spellcheck="false"
+              autocomplete="off"
+              autocapitalize="characters"
+              placeholder="L17110MH1973PLC019786&#10;AAA-1234&#10;U62013MH2023PTC411571"
+            ></textarea>
+          </div>
+
+          <div class="notice-bar" id="noticeBar" role="status" hidden></div>
+
+          <div class="sheet-foot">
+            <span class="mono" id="inputStats">0 lines, 0 identifiers</span>
+            <div class="sheet-actions">
+              <span id="registryStatus">Local decode active</span>
+              <button type="button" class="btn btn-primary" id="verifyBtn">Check registry</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="results-section" id="results" aria-label="Validation results" hidden>
+      <div class="wrap">
+        <div class="results-heading-row">
+          <h2 class="section-h2">Validation results</h2>
+          <span class="results-summary-note" id="resultsNote">Click any row to inspect segments.</span>
+        </div>
+
+        <div class="results-sheet">
+          <div class="toolbar">
+            <div class="filter-tabs" role="tablist" aria-label="Filter results" id="filterTabs"></div>
+            <div class="toolbar-right">
+              <div class="search-wrap">
+                <label class="search-label" for="searchInput">Search results</label>
+                <input
+                  class="search-input"
+                  type="search"
+                  id="searchInput"
+                  placeholder="Search code, state, ROC"
+                />
+              </div>
+              <button type="button" class="btn btn-outline" id="exportCsvBtn">Export CSV</button>
+              <button type="button" class="btn btn-outline" id="exportJsonBtn">Export JSON</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="ledger">
+              <thead>
+                <tr>
+                  <th>Identifier</th>
+                  <th>Status</th>
+                  <th>Entity</th>
+                  <th>Listing</th>
+                  <th>State and ROC</th>
+                  <th>Year</th>
+                  <th>Company type</th>
+                  <th><span class="sr-only">Expand</span></th>
+                </tr>
+              </thead>
+              <tbody id="tableBody"></tbody>
+            </table>
+          </div>
+
+          <div class="mobile-cards" id="mobileCards"></div>
+          <div class="empty-results" id="emptyResults" hidden>
+            No identifiers match this filter. Clear your search or switch to All.
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span>Structural validation follows MCA CIN and LLPIN rules. Not affiliated with the Ministry of Corporate Affairs.</span>
+      <span>Runs locally with zero server storage.</span>
+    </div>
+  </footer>
+
+  <dialog class="ref-dialog" id="refDialog" aria-labelledby="refTitle">
+    <div class="ref-head">
+      <div>
+        <h2 id="refTitle">Format reference</h2>
+        <p>47 MCA ROC codes across 36 states and UTs, plus 11 company types.</p>
+      </div>
+      <button type="button" class="btn btn-outline" id="closeRefBtn">Close guide</button>
+    </div>
+    <div class="ref-tabs" role="tablist" aria-label="Reference sections">
+      <button type="button" class="tab-btn is-active" data-reftab="anatomy">CIN anatomy</button>
+      <button type="button" class="tab-btn" data-reftab="roc">ROC codes (47)</button>
+      <button type="button" class="tab-btn" data-reftab="types">Company types (11)</button>
+    </div>
+    <div class="ref-body" id="refBody"></div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script>
+    (() => {
+      const SVG_NS = 'http://www.w3.org/2000/svg';
+
+      const GLYPHS = {
+        '0': ['01110','10001','10011','10101','11001','10001','01110'],
+        '1': ['010','110','010','010','010','010','111'],
+        '2': ['01110','10001','00001','00010','00100','01000','11111'],
+        '3': ['11110','00001','00001','01110','00001','00001','11110'],
+        '4': ['00010','00110','01010','10010','11111','00010','00010'],
+        '5': ['11111','10000','10000','11110','00001','00001','11110'],
+        '6': ['01110','10000','10000','11110','10001','10001','01110'],
+        '7': ['11111','00001','00010','00100','01000','01000','01000'],
+        '8': ['01110','10001','10001','01110','10001','10001','01110'],
+        '9': ['01110','10001','10001','01111','00001','00001','01110'],
+        'C': ['01110','10001','10000','10000','10000','10001','01110'],
+        'I': ['111','010','010','010','010','010','111'],
+        'N': ['10001','11001','10101','10011','10001','10001','10001'],
+      };
+
+      function renderDotMatrix(target, text, pitchX = 4.6, pitchY = 4, radius = 1.75) {
+        let x = 0;
+        const points = [];
+        [...text].forEach((ch, idx) => {
+          const rows = GLYPHS[ch] || GLYPHS['0'];
+          const w = rows[0].length;
+          rows.forEach((row, y) => {
+            [...row].forEach((on, col) => {
+              if (on === '1') points.push([x + col * pitchX + radius, y * pitchY + radius]);
+            });
+          });
+          x += w * pitchX + (idx === text.length - 1 ? 0 : pitchX);
+        });
+        const svg = document.createElementNS(SVG_NS, 'svg');
+        svg.setAttribute('viewBox', `0 0 ${Math.max(1, x + 0.5)} ${6 * pitchY + radius * 2}`);
+        svg.setAttribute('role', 'img');
+        svg.setAttribute('aria-label', text);
+        points.forEach(([cx, cy]) => {
+          const c = document.createElementNS(SVG_NS, 'circle');
+          c.setAttribute('cx', cx);
+          c.setAttribute('cy', cy);
+          c.setAttribute('r', radius);
+          c.setAttribute('fill', 'currentColor');
+          svg.appendChild(c);
+        });
+        target.replaceChildren(svg);
+      }
+
+      const ROC_CODES = {
+        AN: { state: 'Andaman and Nicobar Islands', roc: 'ROC Andaman' },
+        AP: { state: 'Andhra Pradesh', roc: 'ROC Vijayawada' },
+        AR: { state: 'Arunachal Pradesh', roc: 'ROC Arunachal Pradesh' },
+        AS: { state: 'Assam', roc: 'ROC Guwahati' },
+        BR: { state: 'Bihar', roc: 'ROC Patna' },
+        CH: { state: 'Chandigarh', roc: 'ROC Chandigarh' },
+        CG: { state: 'Chhattisgarh', roc: 'ROC Chhattisgarh' },
+        CT: { state: 'Chhattisgarh', roc: 'ROC Chhattisgarh', legacy: true },
+        DN: { state: 'Dadra and Nagar Haveli and Daman and Diu', roc: 'ROC Ahmedabad' },
+        DL: { state: 'Delhi', roc: 'ROC Delhi' },
+        DC: { state: 'Delhi', roc: 'ROC Delhi-II', feb26: true },
+        GA: { state: 'Goa', roc: 'ROC Goa' },
+        GJ: { state: 'Gujarat', roc: 'ROC Ahmedabad' },
+        HR: { state: 'Haryana', roc: 'ROC Delhi' },
+        HP: { state: 'Himachal Pradesh', roc: 'ROC Himachal Pradesh' },
+        JK: { state: 'Jammu and Kashmir', roc: 'ROC Jammu' },
+        JH: { state: 'Jharkhand', roc: 'ROC Jharkhand' },
+        KA: { state: 'Karnataka', roc: 'ROC Bangalore' },
+        KL: { state: 'Kerala', roc: 'ROC Ernakulam' },
+        LH: { state: 'Ladakh', roc: 'ROC Jammu' },
+        LD: { state: 'Lakshadweep', roc: 'ROC Ernakulam' },
+        MP: { state: 'Madhya Pradesh', roc: 'ROC Gwalior' },
+        MH: { state: 'Maharashtra', roc: 'ROC Mumbai' },
+        PN: { state: 'Maharashtra', roc: 'ROC Pune' },
+        MR: { state: 'Maharashtra', roc: 'ROC Mumbai-II', feb26: true },
+        ME: { state: 'Maharashtra', roc: 'ROC Nagpur', feb26: true },
+        MN: { state: 'Manipur', roc: 'ROC Shillong' },
+        ML: { state: 'Meghalaya', roc: 'ROC Shillong' },
+        MZ: { state: 'Mizoram', roc: 'ROC Shillong' },
+        NL: { state: 'Nagaland', roc: 'ROC Shillong' },
+        OD: { state: 'Odisha', roc: 'ROC Cuttack' },
+        OR: { state: 'Odisha', roc: 'ROC Cuttack', legacy: true },
+        PY: { state: 'Puducherry', roc: 'ROC Chennai' },
+        PB: { state: 'Punjab', roc: 'ROC Chandigarh' },
+        RJ: { state: 'Rajasthan', roc: 'ROC Jaipur' },
+        SK: { state: 'Sikkim', roc: 'ROC Sikkim' },
+        TN: { state: 'Tamil Nadu', roc: 'ROC Chennai' },
+        TZ: { state: 'Tamil Nadu', roc: 'ROC Coimbatore' },
+        TG: { state: 'Telangana', roc: 'ROC Hyderabad' },
+        TS: { state: 'Telangana', roc: 'ROC Hyderabad', legacy: true },
+        TR: { state: 'Tripura', roc: 'ROC Agartala' },
+        UP: { state: 'Uttar Pradesh', roc: 'ROC Kanpur' },
+        UW: { state: 'Uttar Pradesh', roc: 'ROC UP-II (Noida)', feb26: true },
+        UT: { state: 'Uttarakhand', roc: 'ROC Uttarakhand' },
+        UR: { state: 'Uttarakhand', roc: 'ROC Uttarakhand', legacy: true },
+        WB: { state: 'West Bengal', roc: 'ROC Kolkata' },
+        WR: { state: 'West Bengal', roc: 'ROC Kolkata-II', feb26: true },
+      };
+
+      const COMPANY_TYPES = {
+        PTC: 'Private Limited',
+        PLC: 'Public Limited',
+        OPC: 'One Person Company',
+        NPL: 'Section 8 / Not-for-Profit',
+        GOI: 'Government of India',
+        SGC: 'State Government Company',
+        FTC: 'Foreign Company',
+        FLC: 'Subsidiary of Foreign Company',
+        ULL: 'Public Unlisted Limited',
+        LLP: 'Limited Liability Partnership',
+        FLL: 'Foreign Limited Liability Partnership',
+      };
+
+      const FILESURE_CIN = 'U62013MH2023PTC411571';
+      const SAMPLE_BATCH = [
+        'L17110MH1973PLC019786',
+        FILESURE_CIN,
+        'U74999MR2026PTC123456',
+        'AAA-1234',
+        'L74999MH2020PTC123456',
+        'U74999ZZ2019PTC123456',
+      ].join('\n');
+
+      const CURRENT_YEAR = new Date().getFullYear();
+
+      function normalize(raw) {
+        let v = raw
+          .replace(/[\uFEFF\u200B-\u200D\u2060]/g, '')
+          .replace(/\u00A0/g, ' ')
+          .replace(/[\u2010-\u2015\u2212\uFE58\uFE63\uFF0D]/g, '-')
+          .toUpperCase();
+        const compact = v.replace(/\s+/g, '');
+        if (compact !== v && /^[A-Z0-9-]*$/.test(compact)) v = compact;
+        v = v.replace(/^\s*(?:CIN|LLPIN)\s*:\s*/i, '').replace(/^\s*\d+[.)]\s+/, '');
+        for (;;) {
+          const next = v.replace(/^[\s"'`]+/, '').replace(/[\s"'`,;]+$/, '');
+          if (next === v) break;
+          v = next;
+        }
+        return v.trim();
+      }
+
+      function parseLine(raw, line) {
+        const value = normalize(raw);
+        if (!value) return null;
+        const issues = [];
+        let entityKind = 'Unknown';
+        let listingStatus = null;
+        let state = null;
+        let roc = null;
+        let stateDisplay = 'Unknown';
+        let year = null;
+        let yearDisplay = 'Unknown';
+        let companyType = null;
+        let segments = [];
+
+        if (/^F\d{5}$/.test(value)) {
+          entityKind = 'Foreign Company (FCRN)';
+          stateDisplay = 'Not encoded in FCRN';
+          yearDisplay = 'Not encoded in FCRN';
+          companyType = 'Foreign Company';
+          segments = [
+            { chars: value.slice(0, 1), label: 'Prefix', detail: 'Foreign entity', state: 'accent' },
+            { chars: value.slice(1), label: 'Registration number', detail: '5 digits', state: 'base' },
+          ];
+        } else if (value.includes('-') || value.length <= 10) {
+          entityKind = 'LLP';
+          listingStatus = 'Not Applicable';
+          stateDisplay = 'Not encoded in LLPIN';
+          yearDisplay = 'Not encoded in LLPIN';
+          companyType = 'Limited Liability Partnership';
+          const dash = value.indexOf('-');
+          const prefix = dash >= 0 ? value.slice(0, dash) : value;
+          const num = dash >= 0 ? value.slice(dash + 1) : '';
+          let badPrefix = false;
+          let badNum = false;
+          if (dash < 0) {
+            issues.push({ segment: 'FORMAT', severity: 'ERROR', span: [prefix.length, prefix.length], message: 'LLPIN needs 3 letters, a hyphen, and 4 digits (AAA-1234).' });
+          }
+          if (prefix.length !== 3 || !/^[A-Z]+$/.test(prefix)) {
+            badPrefix = true;
+            issues.push({ segment: 'FORMAT', severity: 'ERROR', span: [0, prefix.length], message: `LLPIN prefix must be 3 letters (found ${prefix.length}).` });
+          }
+          const numStart = dash >= 0 ? prefix.length + 1 : prefix.length;
+          if (num.length !== 4 || !/^\d+$/.test(num)) {
+            badNum = true;
+            issues.push({ segment: 'FORMAT', severity: 'ERROR', span: [numStart, numStart + num.length], message: `LLPIN number must be 4 digits (found ${num.length}).` });
+          }
+          segments = [
+            { chars: prefix || '—', label: 'Prefix', detail: badPrefix ? 'Invalid' : '3 letters', state: badPrefix ? 'error' : 'accent' },
+            { chars: dash >= 0 ? '-' : '—', label: 'Separator', detail: dash >= 0 ? 'Hyphen' : 'Missing', state: dash >= 0 ? 'base' : 'error' },
+            { chars: num || '—', label: 'Sequence', detail: badNum ? 'Invalid' : '4 digits', state: badNum ? 'error' : 'base' },
+          ];
+        } else {
+          entityKind = 'Company';
+          const len = value.length;
+          let ys = 8;
+          for (let i = 6; i + 4 <= Math.min(12, len); i += 1) {
+            if (/^\d{4}$/.test(value.slice(i, i + 4))) { ys = i; break; }
+          }
+          const stateStart = Math.min(Math.max(ys - 2, 3), ys);
+          const bounds = {
+            listing: [0, 1],
+            nic: [1, stateStart],
+            state: [stateStart, ys],
+            year: [ys, ys + 4],
+            type: [ys + 4, Math.min(ys + 7, len)],
+            regNo: [Math.min(ys + 7, len), len],
+          };
+          const slice = ([s, e]) => value.slice(s, Math.min(e, len));
+          const L = slice(bounds.listing);
+          const N = slice(bounds.nic);
+          const S = slice(bounds.state);
+          const Y = slice(bounds.year);
+          const T = slice(bounds.type);
+          const R = slice(bounds.regNo);
+          const segState = { listing: 'accent', nic: 'base', state: 'accent', year: 'base', type: 'accent', regNo: 'base' };
+          const flag = (key, segment, severity, span, message) => {
+            issues.push({ segment, severity, span, message });
+            if (severity === 'ERROR') segState[key] = 'error';
+            else if (segState[key] !== 'error') segState[key] = 'warn';
+          };
+
+          if (len !== 21) {
+            issues.push({ segment: 'LENGTH', severity: 'INFO', span: [0, len], message: `CIN should be 21 characters (found ${len}).` });
+          }
+          if (L !== 'L' && L !== 'U') flag('listing', 'LISTING', 'ERROR', bounds.listing, 'Listing flag must be L or U.');
+          if (!/^\d{5}$/.test(N)) flag('nic', 'NIC', 'ERROR', bounds.nic, 'NIC industry code must be 5 digits.');
+          const rocEntry = ROC_CODES[S];
+          if (!/^[A-Z]{2}$/.test(S)) flag('state', 'STATE/ROC', 'ERROR', bounds.state, 'State/ROC code must be 2 letters.');
+          else if (!rocEntry) flag('state', 'STATE/ROC', 'ERROR', bounds.state, `"${S}" is not a recognised MCA ROC code.`);
+          if (!/^\d{4}$/.test(Y)) flag('year', 'YEAR', 'ERROR', bounds.year, 'Incorporation year must be 4 digits.');
+          else {
+            year = Number(Y);
+            yearDisplay = Y;
+            if (year > CURRENT_YEAR) flag('year', 'YEAR', 'ERROR', bounds.year, `Incorporation year ${year} is in the future.`);
+          }
+          const typeLabel = COMPANY_TYPES[T];
+          if (!/^[A-Z]{3}$/.test(T)) flag('type', 'TYPE', 'ERROR', bounds.type, 'Company type must be 3 letters.');
+          else if (!typeLabel) flag('type', 'TYPE', 'ERROR', bounds.type, `"${T}" is not a recognised company type code.`);
+          if (!/^\d{6}$/.test(R)) flag('regNo', 'REG_NO', 'ERROR', bounds.regNo, `Registration number must be 6 digits (found ${R.length}).`);
+          if (T === 'OPC' && year !== null && year < 2013) flag('type', 'TYPE', 'ERROR', bounds.type, `OPC began under the Companies Act, 2013 (found ${year}).`);
+          if (T === 'OPC' && L === 'L') flag('listing', 'LISTING', 'ERROR', bounds.listing, 'A One Person Company cannot be listed.');
+          if (T === 'PTC' && L === 'L') flag('listing', 'LISTING', 'WARNING', bounds.listing, 'Listed Private Limited companies are uncommon (usually debt-listed).');
+
+          listingStatus = L === 'L' ? 'Listed' : L === 'U' ? 'Unlisted' : null;
+          if (rocEntry) {
+            state = rocEntry.state;
+            roc = rocEntry.roc;
+            stateDisplay = `${rocEntry.state} (${rocEntry.roc})`;
+          }
+          if (typeLabel) companyType = typeLabel;
+          segments = [
+            { chars: L || '—', label: 'Listing', detail: listingStatus || 'Invalid flag', state: segState.listing },
+            { chars: N || '—', label: 'NIC code', detail: /^\d{5}$/.test(N) ? '5-digit activity' : 'Invalid', state: segState.nic },
+            { chars: S || '—', label: 'State / ROC', detail: rocEntry ? rocEntry.roc : 'Unknown ROC', state: segState.state },
+            { chars: Y || '—', label: 'Year', detail: year ? `Incorporated ${year}` : 'Invalid', state: segState.year },
+            { chars: T || '—', label: 'Company type', detail: typeLabel || 'Unknown', state: segState.type },
+            { chars: R || '—', label: 'Serial number', detail: /^\d{6}$/.test(R) ? 'ROC sequence' : 'Invalid', state: segState.regNo },
+          ];
+        }
+
+        const hasError = issues.some((i) => i.severity === 'ERROR');
+        const hasWarn = issues.some((i) => i.severity === 'WARNING');
+        const status = hasError ? 'Invalid' : hasWarn ? 'Warning' : 'Valid format';
+        return { line, raw, value, entityKind, status, listingStatus, state, roc, stateDisplay, year, yearDisplay, companyType, issues, segments, duplicateOf: null };
+      }
+
+      function parseBatch(text) {
+        const seen = new Map();
+        const results = [];
+        let valid = 0, warnings = 0, invalid = 0, duplicates = 0;
+        text.split(/\r\n|\r|\n/).forEach((raw, idx) => {
+          const item = parseLine(raw, idx + 1);
+          if (!item) return;
+          if (seen.has(item.value)) {
+            item.duplicateOf = seen.get(item.value);
+            duplicates += 1;
+          } else {
+            seen.set(item.value, item.line);
+          }
+          if (item.status === 'Invalid') invalid += 1;
+          else if (item.status === 'Warning') warnings += 1;
+          else valid += 1;
+          results.push(item);
+        });
+        return { results, summary: { total: results.length, valid, warnings, invalid, duplicates } };
+      }
+
+      const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+      function highlightCode(value, issues) {
+        const spans = issues
+          .filter((i) => i.severity !== 'INFO' && i.span[1] > i.span[0])
+          .map((i) => ({ s: Math.max(0, Math.min(i.span[0], value.length)), e: Math.max(0, Math.min(i.span[1], value.length)), sev: i.severity, msg: i.message }))
+          .sort((a, b) => a.s - b.s);
+        if (!spans.length) return esc(value);
+        let out = '';
+        let cur = 0;
+        for (const sp of spans) {
+          if (sp.s < cur) continue;
+          if (sp.s > cur) out += esc(value.slice(cur, sp.s));
+          out += `<mark class="${sp.sev === 'ERROR' ? 'slice-err' : 'slice-warn'}" title="${esc(sp.msg)}">${esc(value.slice(sp.s, sp.e))}</mark>`;
+          cur = sp.e;
+        }
+        if (cur < value.length) out += esc(value.slice(cur));
+        return out;
+      }
+
+      function primaryIssue(item) {
+        return item.issues.find((i) => i.severity === 'ERROR') || item.issues.find((i) => i.severity === 'WARNING') || null;
+      }
+
+      function statusTagClass(status) {
+        return status === 'Valid format' ? 'is-valid' : status === 'Warning' ? 'is-warn' : 'is-invalid';
+      }
+
+      function sanitizeCell(val) {
+        if (val === null || val === undefined) return '';
+        const text = String(val);
+        const guarded = /^[=+\-@\t\r]/.test(text) ? "'" + text : text;
+        return /[",\n\r]/.test(guarded) ? `"${guarded.replace(/"/g, '""')}"` : guarded;
+      }
+
+      /* State */
+      const appState = {
+        text: SAMPLE_BATCH,
+        filter: 'all',
+        query: '',
+        openKey: '6:U74999ZZ2019PTC123456',
+        refTab: 'anatomy',
+        refFilter: 'all',
+        refQuery: '',
+      };
+
+      const el = (id) => document.getElementById(id);
+      const batchInput = el('batchInput');
+      const lineGutter = el('lineGutter');
+      const noticeBar = el('noticeBar');
+      const toastEl = el('toast');
+      let toastTimer = null;
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('is-open');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('is-open'), 1900);
+      }
+
+      function showNotice(msg) {
+        if (!msg) {
+          noticeBar.hidden = true;
+          noticeBar.textContent = '';
+          return;
+        }
+        noticeBar.hidden = false;
+        noticeBar.textContent = msg;
+      }
+
+      function copyId(value) {
+        navigator.clipboard?.writeText(value).then(
+          () => showToast(`Copied ${value}`),
+          () => showToast(`Ready to copy: ${value}`),
+        );
+      }
+
+      function updateGutter() {
+        const count = Math.max(1, batchInput.value === '' ? 1 : batchInput.value.split(/\r\n|\r|\n/).length);
+        lineGutter.innerHTML = Array.from({ length: count }, (_, i) => `<div>${i + 1}</div>`).join('');
+      }
+
+      function getFiltered(batch) {
+        const needle = appState.query.trim().toLowerCase();
+        return batch.results.filter((r) => {
+          if (appState.filter === 'valid' && r.status !== 'Valid format') return false;
+          if (appState.filter === 'warnings' && r.status !== 'Warning') return false;
+          if (appState.filter === 'invalid' && r.status !== 'Invalid') return false;
+          if (appState.filter === 'duplicates' && r.duplicateOf === null) return false;
+          if (!needle) return true;
+          return [r.value, r.entityKind, r.stateDisplay, r.yearDisplay, r.companyType || '', ...r.issues.map((i) => i.message)]
+            .join(' ')
+            .toLowerCase()
+            .includes(needle);
+        });
+      }
+
+      function renderCards(batch) {
+        const hasInput = batch.summary.total > 0;
+        const c1 = el('card1');
+        const c2 = el('card2');
+        const c3 = el('card3');
+
+        c1.classList.toggle('is-selected', hasInput && appState.filter === 'valid');
+        c2.classList.toggle('is-selected', hasInput && appState.filter === 'warnings');
+        c3.classList.toggle('is-selected', hasInput && appState.filter === 'invalid');
+
+        if (!hasInput) {
+          el('card1Title').textContent = 'ROC registry';
+          el('card1Meta').textContent = '36 states and UTs';
+          renderDotMatrix(el('card1Dots'), '47');
+          el('card1Unit').textContent = 'codes';
+          el('card1Desc').textContent = 'Includes Feb 2026 additions.';
+          el('card1Btn').textContent = 'Load sample batch';
+
+          el('card2Title').textContent = 'CIN structure';
+          el('card2Meta').textContent = '6 fixed segments';
+          renderDotMatrix(el('card2Dots'), '21');
+          el('card2Unit').textContent = 'chars';
+          el('card2Desc').textContent = 'Each slice decoded individually.';
+          el('card2Btn').textContent = 'Open format guide';
+
+          el('card3Title').textContent = 'Company types';
+          el('card3Meta').textContent = 'MCA codes';
+          renderDotMatrix(el('card3Dots'), '11');
+          el('card3Unit').textContent = 'types';
+          el('card3Desc').textContent = 'Companies, LLPINs, and FCRNs.';
+          el('card3Btn').textContent = 'Upload CSV file';
+          return;
+        }
+
+        el('card1Title').textContent = 'Valid format';
+        el('card1Meta').textContent = `${batch.summary.total} parsed`;
+        renderDotMatrix(el('card1Dots'), String(batch.summary.valid));
+        el('card1Unit').textContent = 'ok';
+        el('card1Desc').textContent = 'Passed every structural rule.';
+        el('card1Btn').textContent = 'View valid';
+
+        el('card2Title').textContent = 'Rule warnings';
+        el('card2Meta').textContent = 'Cross-field';
+        renderDotMatrix(el('card2Dots'), String(batch.summary.warnings));
+        el('card2Unit').textContent = 'warn';
+        el('card2Desc').textContent = 'Unusual pairs to review.';
+        el('card2Btn').textContent = 'View warnings';
+
+        el('card3Title').textContent = 'Invalid entries';
+        el('card3Meta').textContent = 'Inline spans';
+        renderDotMatrix(el('card3Dots'), String(batch.summary.invalid));
+        el('card3Unit').textContent = 'err';
+        el('card3Desc').textContent = 'Exact broken characters marked.';
+        el('card3Btn').textContent = 'See errors';
+      }
+
+      function renderDetailBlock(item) {
+        const isShort = item.segments.length < 6;
+        return `
+          <div class="detail-inner">
+            <div class="segment-ruler ${isShort ? 'is-short' : ''}">
+              ${item.segments.map((sg) => `
+                <div class="seg-item ${sg.state === 'error' ? 'is-error' : sg.state === 'warn' ? 'is-warn' : sg.state === 'accent' ? 'is-accent' : ''}">
+                  <span class="seg-chars">${esc(sg.chars)}</span>
+                  <span class="seg-label">${esc(sg.label)}</span>
+                  <span class="seg-detail">${esc(sg.detail)}</span>
+                </div>`).join('')}
+            </div>
+            <div class="detail-foot">
+              <span class="mono">Line ${item.line}, ${item.value.length} chars${item.duplicateOf !== null ? `, duplicate of line ${item.duplicateOf}` : ''}</span>
+              <button type="button" class="btn btn-outline" data-copy="${esc(item.value)}">Copy identifier</button>
+            </div>
+          </div>`;
+      }
+
+      function renderResults(batch) {
+        const section = el('results');
+        const hasInput = batch.summary.total > 0;
+        section.hidden = !hasInput;
+        el('navResultsLink').style.display = hasInput ? '' : 'none';
+        if (!hasInput) return;
+
+        const visible = getFiltered(batch);
+        const tabs = [
+          ['all', 'All', batch.summary.total],
+          ['valid', 'Valid', batch.summary.valid],
+          ['warnings', 'Warnings', batch.summary.warnings],
+          ['invalid', 'Invalid', batch.summary.invalid],
+        ];
+        if (batch.summary.duplicates > 0) tabs.push(['duplicates', 'Duplicates', batch.summary.duplicates]);
+
+        const filterTabs = el('filterTabs');
+        filterTabs.innerHTML = tabs
+          .map(([key, label, count]) => `
+            <button type="button" role="tab" aria-selected="${appState.filter === key}" class="tab-btn ${appState.filter === key ? 'is-active' : ''}" data-filter="${key}">
+              <span>${label}</span>
+              <span class="tab-count">${count}</span>
+            </button>`)
+          .join('');
+        filterTabs.querySelectorAll('[data-filter]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            appState.filter = btn.dataset.filter;
+            renderAll();
+          });
+        });
+
+        el('resultsNote').textContent = `Showing ${visible.length} of ${batch.summary.total}. Click any row to inspect segments.`;
+        el('exportCsvBtn').disabled = visible.length === 0;
+        el('exportJsonBtn').disabled = visible.length === 0;
+        el('emptyResults').hidden = visible.length > 0;
+
+        const tbody = el('tableBody');
+        tbody.innerHTML = visible.map((r) => {
+          const key = `${r.line}:${r.value}`;
+          const isOpen = appState.openKey === key;
+          const p = primaryIssue(r);
+          return `
+            <tr class="ledger-row ${isOpen ? 'is-open' : ''}" data-toggle="${esc(key)}">
+              <td>
+                <div class="id-cell">
+                  <div class="id-line">
+                    <span class="row-num">${r.line}</span>
+                    <span class="id-code">${highlightCode(r.value, r.issues)}</span>
+                    ${r.value === FILESURE_CIN ? `<span class="easter-tag">FileSure</span>` : ''}
+                  </div>
+                  ${p ? `<p class="inline-reason ${p.severity === 'ERROR' ? 'is-error' : 'is-warn'}">${esc(p.message)}</p>` : ''}
+                </div>
+              </td>
+              <td><span class="status-tag ${statusTagClass(r.status)}">${esc(r.status)}</span></td>
+              <td>${esc(r.entityKind)}</td>
+              <td>${esc(r.listingStatus || '—')}</td>
+              <td class="${r.state === null ? 'not-encoded' : ''}">${esc(r.stateDisplay)}</td>
+              <td class="${r.year !== null ? 'mono' : 'not-encoded'}">${esc(r.yearDisplay === 'Unknown' ? '—' : r.yearDisplay)}</td>
+              <td>${esc(r.companyType || '—')}</td>
+              <td>
+                <button type="button" class="row-toggle-btn" aria-expanded="${isOpen}" aria-label="${isOpen ? 'Collapse' : 'Expand'} segments for ${esc(r.value)}">
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </button>
+              </td>
+            </tr>
+            ${isOpen ? `<tr class="detail-row"><td colspan="8">${renderDetailBlock(r)}</td></tr>` : ''}
+          `;
+        }).join('');
+
+        const mCards = el('mobileCards');
+        mCards.innerHTML = visible.map((r) => {
+          const key = `${r.line}:${r.value}`;
+          const isOpen = appState.openKey === key;
+          const p = primaryIssue(r);
+          return `
+            <div class="m-card">
+              <button type="button" class="m-card-btn" data-toggle="${esc(key)}" aria-expanded="${isOpen}">
+                <div class="m-card-top">
+                  <span class="id-code" style="word-break:break-all">${highlightCode(r.value, r.issues)}</span>
+                  <span class="status-tag ${statusTagClass(r.status)}">${esc(r.status)}</span>
+                </div>
+                ${p ? `<p class="inline-reason ${p.severity === 'ERROR' ? 'is-error' : 'is-warn'}" style="padding-left:0;margin-top:8px">${esc(p.message)}</p>` : ''}
+                <div class="m-grid">
+                  <div><span class="m-field-label">Entity</span><span>${esc(r.entityKind)}</span></div>
+                  <div><span class="m-field-label">Listing</span><span>${esc(r.listingStatus || '—')}</span></div>
+                  <div><span class="m-field-label">State and ROC</span><span class="${r.state === null ? 'not-encoded' : ''}">${esc(r.stateDisplay)}</span></div>
+                  <div><span class="m-field-label">Year</span><span class="${r.year !== null ? 'mono' : 'not-encoded'}">${esc(r.yearDisplay === 'Unknown' ? '—' : r.yearDisplay)}</span></div>
+                  <div style="grid-column:span 2"><span class="m-field-label">Company type</span><span>${esc(r.companyType || '—')}</span></div>
+                </div>
+              </button>
+              ${isOpen ? `<div style="margin-top:12px">${renderDetailBlock(r)}</div>` : ''}
+            </div>`;
+        }).join('');
+
+        document.querySelectorAll('[data-toggle]').forEach((node) => {
+          node.addEventListener('click', (e) => {
+            if (e.target.closest('[data-copy]')) return;
+            const key = node.dataset.toggle;
+            appState.openKey = appState.openKey === key ? null : key;
+            renderAll();
+          });
+        });
+
+        document.querySelectorAll('[data-copy]').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            copyId(btn.dataset.copy);
+          });
+        });
+      }
+
+      let lastBatch = parseBatch(appState.text);
+
+      function renderAll() {
+        const lineCount = appState.text === '' ? 0 : appState.text.split(/\r\n|\r|\n/).length;
+        const start = performance.now();
+        lastBatch = parseBatch(appState.text);
+        const ms = Math.max(1, Math.round(performance.now() - start));
+        el('inputStats').textContent = `${lineCount} ${lineCount === 1 ? 'line' : 'lines'}, ${lastBatch.summary.total} ${lastBatch.summary.total === 1 ? 'identifier' : 'identifiers'}, ${ms} ms`;
+        updateGutter();
+        renderCards(lastBatch);
+        renderResults(lastBatch);
+      }
+
+      /* Reference Dialog */
+      const refDialog = el('refDialog');
+      const refBody = el('refBody');
+      function renderRef() {
+        document.querySelectorAll('[data-reftab]').forEach((b) => {
+          const active = b.dataset.reftab === appState.refTab;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-selected', String(active));
+        });
+
+        if (appState.refTab === 'anatomy') {
+          const ex = parseLine('L17110MH1973PLC019786', 1);
+          refBody.innerHTML = `
+            <p style="margin:0 0 12px;font-size:13.5px;color:var(--copy)">Example CIN: <span class="mono" style="color:var(--ink);font-weight:600">L17110MH1973PLC019786</span></p>
+            <div class="segment-ruler">
+              ${ex.segments.map((sg) => `
+                <div class="seg-item ${sg.state === 'accent' ? 'is-accent' : ''}">
+                  <span class="seg-chars">${esc(sg.chars)}</span>
+                  <span class="seg-label">${esc(sg.label)}</span>
+                  <span class="seg-detail">${esc(sg.detail)}</span>
+                </div>`).join('')}
+            </div>
+            <div class="ref-grid" style="margin-top:20px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
+              <div class="ref-row" style="flex-direction:column;gap:4px">
+                <strong class="mono">AAA-1234</strong>
+                <span>LLPIN: 3 letters, hyphen, 4 digits. State, ROC, and year are not encoded.</span>
+              </div>
+              <div class="ref-row" style="flex-direction:column;gap:4px">
+                <strong class="mono">F12345</strong>
+                <span>FCRN: foreign entity prefix F plus 5 digits.</span>
+              </div>
+            </div>`;
+        } else if (appState.refTab === 'roc') {
+          const needle = appState.refQuery.trim().toLowerCase();
+          const entries = Object.entries(ROC_CODES).filter(([code, e]) => {
+            if (appState.refFilter === 'feb26' && !e.feb26) return false;
+            if (appState.refFilter === 'legacy' && !e.legacy) return false;
+            if (!needle) return true;
+            return code.toLowerCase().includes(needle) || e.state.toLowerCase().includes(needle) || e.roc.toLowerCase().includes(needle);
+          });
+          refBody.innerHTML = `
+            <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:center">
+              <div style="display:flex;gap:4px;flex-wrap:wrap">
+                ${[['all','All (47)'],['feb26','Feb 2026 (5)'],['legacy','Legacy (4)']].map(([k, l]) =>
+                  `<button type="button" class="tab-btn ${appState.refFilter === k ? 'is-active' : ''}" data-rf="${k}">${l}</button>`
+                ).join('')}
+              </div>
+              <input type="search" class="search-input" id="refSearch" value="${esc(appState.refQuery)}" placeholder="Filter state or code" aria-label="Filter ROC codes" />
+            </div>
+            <div class="ref-grid">
+              ${entries.map(([code, e]) => `
+                <div class="ref-row">
+                  <span class="ref-code">${code}</span>
+                  <div>
+                    <div style="font-weight:500">${esc(e.state)}${e.feb26 ? ' (Feb 2026)' : ''}${e.legacy ? ' (legacy)' : ''}</div>
+                    <div style="font-size:12px;color:var(--subtle)">${esc(e.roc)}</div>
+                  </div>
+                </div>`).join('')}
+            </div>`;
+          refBody.querySelectorAll('[data-rf]').forEach((b) => b.addEventListener('click', () => {
+            appState.refFilter = b.dataset.rf;
+            renderRef();
+          }));
+          const rs = el('refSearch');
+          rs?.addEventListener('input', (e) => {
+            appState.refQuery = e.target.value;
+            renderRef();
+            const again = el('refSearch');
+            again?.focus();
+            again?.setSelectionRange(again.value.length, again.value.length);
+          });
+        } else {
+          refBody.innerHTML = `
+            <div class="ref-grid">
+              ${Object.entries(COMPANY_TYPES).map(([code, label]) => `
+                <div class="ref-row">
+                  <span class="ref-code">${code}</span>
+                  <span>${esc(label)}</span>
+                </div>`).join('')}
+            </div>`;
+        }
+      }
+
+      /* Wire events */
+      renderDotMatrix(el('heroDotWord'), 'CIN', 4.4, 4, 1.8);
+      batchInput.value = appState.text;
+      renderAll();
+
+      batchInput.addEventListener('input', () => {
+        appState.text = batchInput.value;
+        showNotice('');
+        if (appState.text.trim() === '') {
+          appState.filter = 'all';
+          appState.query = '';
+        }
+        renderAll();
+      });
+      batchInput.addEventListener('scroll', () => {
+        lineGutter.scrollTop = batchInput.scrollTop;
+      });
+
+      el('sampleBtn').addEventListener('click', () => {
+        appState.text = SAMPLE_BATCH;
+        batchInput.value = SAMPLE_BATCH;
+        appState.filter = 'all';
+        appState.query = '';
+        appState.openKey = '6:U74999ZZ2019PTC123456';
+        showNotice('');
+        renderAll();
+        el('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+
+      el('clearBtn').addEventListener('click', () => {
+        appState.text = '';
+        batchInput.value = '';
+        appState.filter = 'all';
+        appState.query = '';
+        showNotice('');
+        renderAll();
+        batchInput.focus();
+      });
+
+      const fileInput = el('fileInput');
+      el('uploadBtn').addEventListener('click', () => fileInput.click());
+      async function loadFile(file) {
+        if (!/\.(csv|txt)$/i.test(file.name)) {
+          showNotice(`"${file.name}" is not supported. Upload a CSV or TXT file.`);
+          return;
+        }
+        const raw = await file.text();
+        appState.text = raw;
+        batchInput.value = raw;
+        appState.filter = 'all';
+        showNotice(`Loaded "${file.name}".`);
+        renderAll();
+      }
+      fileInput.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        e.target.value = '';
+        if (file) void loadFile(file);
+      });
+
+      const dropZone = el('dropZone');
+      dropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropZone.classList.add('is-dragging');
+      });
+      dropZone.addEventListener('dragleave', (e) => {
+        if (!dropZone.contains(e.relatedTarget)) dropZone.classList.remove('is-dragging');
+      });
+      dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('is-dragging');
+        const file = e.dataTransfer.files?.[0];
+        if (file) void loadFile(file);
+      });
+
+      el('searchInput').addEventListener('input', (e) => {
+        appState.query = e.target.value;
+        renderResults(lastBatch);
+      });
+
+      el('verifyBtn').addEventListener('click', () => {
+        el('registryStatus').textContent = 'Registry check unavailable — showing structural decode';
+        showToast('Showing structural decode (offline HTML template)');
+      });
+
+      el('exportCsvBtn').addEventListener('click', () => {
+        const rows = getFiltered(lastBatch);
+        const head = ['Line','Identifier','Status','Entity','Listing','State','ROC','Year','Company type','Diagnostics'];
+        const lines = [head, ...rows.map((r) => [r.line, r.value, r.status, r.entityKind, r.listingStatus, r.state, r.roc, r.year, r.companyType, r.issues.map((i) => `[${i.segment}] ${i.message}`).join(' | ')])];
+        const csv = '\uFEFF' + lines.map((l) => l.map(sanitizeCell).join(',')).join('\r\n');
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+        a.download = 'fastcin-results.csv';
+        a.click();
+        URL.revokeObjectURL(a.href);
+        showToast(`Exported ${rows.length} rows to CSV`);
+      });
+
+      el('exportJsonBtn').addEventListener('click', () => {
+        const rows = getFiltered(lastBatch);
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([JSON.stringify({ results: rows }, null, 2)], { type: 'application/json' }));
+        a.download = 'fastcin-results.json';
+        a.click();
+        URL.revokeObjectURL(a.href);
+        showToast(`Exported ${rows.length} rows to JSON`);
+      });
+
+      const jumpFilter = (filter) => {
+        if (lastBatch.summary.total === 0) return false;
+        appState.filter = filter;
+        renderAll();
+        el('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return true;
+      };
+
+      el('card1Btn').addEventListener('click', () => {
+        if (!jumpFilter('valid')) el('sampleBtn').click();
+      });
+      el('card2Btn').addEventListener('click', () => {
+        if (!jumpFilter('warnings')) { renderRef(); refDialog.showModal(); }
+      });
+      el('card3Btn').addEventListener('click', () => {
+        if (!jumpFilter('invalid')) fileInput.click();
+      });
+
+      el('openRefBtn').addEventListener('click', () => { renderRef(); refDialog.showModal(); });
+      el('closeRefBtn').addEventListener('click', () => refDialog.close());
+      refDialog.addEventListener('click', (e) => { if (e.target === refDialog) refDialog.close(); });
+      document.querySelectorAll('[data-reftab]').forEach((b) => {
+        b.addEventListener('click', () => {
+          appState.refTab = b.dataset.reftab;
+          renderRef();
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,688 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>FileSure — CIN &amp; LLPIN Checker · Start page design</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --surface: #f8fafc;
+    --fg: #0f172a;
+    --muted: #64748b;
+    --faint: #94a3b8;
+    --line: #e6eaf0;
+    --line-strong: #cbd5e1;
+    --primary: #1d4ed8;
+    --primary-soft: #eff6ff;
+    --emerald: #047857;
+    --emerald-bg: #ecfdf5;
+    --emerald-line: #a7f3d0;
+    --amber: #b45309;
+    --amber-bg: #fffbeb;
+    --amber-line: #fde68a;
+    --rose: #be123c;
+    --rose-bg: #fff1f2;
+    --rose-line: #fecdd3;
+    --radius: 10px;
+    --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    font-feature-settings: "cv11", "ss01";
+  }
+  button { font: inherit; color: inherit; }
+  .mono { font-family: var(--font-mono); font-variant-ligatures: none; }
+  .num { font-variant-numeric: tabular-nums; }
+  .muted { color: var(--muted); }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 28px; }
+
+  /* ---------- top bar ---------- */
+  .topbar { border-bottom: 1px solid var(--line); background: rgba(255,255,255,.86); }
+  .topbar-inner { height: 58px; display: flex; align-items: center; gap: 18px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; letter-spacing: -0.01em; }
+  .mark {
+    width: 26px; height: 26px; border-radius: 7px; background: var(--fg);
+    display: grid; place-items: center; color: #fff;
+  }
+  .brand-name { font-size: 14.5px; }
+  .brand-sep { width: 1px; height: 18px; background: var(--line-strong); }
+  .brand-sub { font-size: 13px; color: var(--muted); font-weight: 450; }
+  .topnav { margin-left: auto; display: flex; align-items: center; gap: 22px; }
+  .topnav a { color: var(--muted); text-decoration: none; font-size: 13px; }
+  .topnav a:hover { color: var(--fg); }
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 11.5px; color: var(--muted);
+    border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px;
+    background: #fff;
+  }
+  .dot { width: 6px; height: 6px; border-radius: 999px; background: var(--emerald); flex: none; }
+  .dot.gray { background: var(--faint); }
+
+  /* ---------- hero ---------- */
+  .hero { padding: 40px 0 28px; display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 48px; align-items: end; }
+  .eyebrow {
+    font-size: 10.5px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--primary); margin: 0 0 12px;
+  }
+  h1 {
+    margin: 0; font-size: 31px; line-height: 1.16; letter-spacing: -0.028em; font-weight: 650;
+    max-width: 22ch; text-wrap: balance;
+  }
+  .lede { margin: 12px 0 0; color: var(--muted); font-size: 14.5px; max-width: 56ch; line-height: 1.6; }
+  .lede code { font-family: var(--font-mono); font-size: 12.5px; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; }
+  .facts { border-left: 1px solid var(--line); padding-left: 22px; display: grid; gap: 10px; }
+  .fact { display: grid; grid-template-columns: 82px 1fr; gap: 10px; font-size: 12px; line-height: 1.45; }
+  .fact dt { color: var(--faint); text-transform: uppercase; letter-spacing: 0.06em; font-size: 10px; padding-top: 2px; }
+  .fact dd { margin: 0; color: var(--muted); }
+
+  /* ---------- layout ---------- */
+  .workspace { display: grid; gap: 16px; padding-bottom: 64px; }
+
+  /* ---------- card ---------- */
+  .card { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); }
+  .card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 16px 18px 14px; border-bottom: 1px solid var(--line); }
+  .card-title { margin: 0; font-size: 13.5px; font-weight: 600; letter-spacing: -0.005em; }
+  .card-hint { margin: 3px 0 0; font-size: 12px; color: var(--muted); }
+  .actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+
+  /* ---------- buttons (shadcn outline / ghost / primary) ---------- */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    height: 32px; padding: 0 11px; border-radius: 7px; border: 1px solid var(--line-strong);
+    background: #fff; color: var(--fg); font-size: 12.5px; font-weight: 500;
+    cursor: pointer; white-space: nowrap;
+    box-shadow: 0 1px 1px rgba(15, 23, 42, 0.04);
+    transition: background .12s ease, border-color .12s ease;
+  }
+  .btn:hover { background: var(--surface); }
+  .btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  .btn svg { width: 13px; height: 13px; opacity: .72; }
+  .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; box-shadow: 0 1px 2px rgba(29, 78, 216, .25); }
+  .btn-primary:hover { background: #1e40af; border-color: #1e40af; }
+  .btn-lg { height: 36px; padding: 0 14px; font-size: 13px; }
+  .btn[disabled] { opacity: .5; cursor: not-allowed; }
+
+  /* ---------- editor ---------- */
+  .editor { display: grid; grid-template-columns: 48px minmax(0, 1fr); }
+  .gutter {
+    border-right: 1px solid var(--line); background: #fcfcfd;
+    font-family: var(--font-mono); font-size: 12px; line-height: 24px;
+    color: var(--faint); text-align: right; padding: 14px 10px 14px 0;
+    overflow: hidden; user-select: none; border-radius: 0 0 0 var(--radius);
+  }
+  textarea {
+    width: 100%; height: 178px; resize: vertical; border: 0; outline: none;
+    padding: 14px 16px; background: transparent; color: var(--fg);
+    font-family: var(--font-mono); font-size: 13px; line-height: 24px; letter-spacing: 0.01em;
+    tab-size: 2; border-radius: 0 0 var(--radius) 0;
+  }
+  textarea::placeholder { color: var(--faint); }
+  .editor:focus-within { box-shadow: inset 0 0 0 1px rgba(29, 78, 216, .35); border-radius: var(--radius); }
+  .card-foot {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    padding: 10px 18px; border-top: 1px solid var(--line);
+    font-size: 12px; color: var(--muted);
+  }
+  .card-foot .sep { width: 3px; height: 3px; border-radius: 99px; background: var(--line-strong); }
+  .grow { flex: 1; }
+  .foot-actions { display: flex; align-items: center; gap: 8px; }
+
+  /* ---------- KPI / tabs ---------- */
+  .kpi-card { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); overflow: hidden; }
+  .kpi {
+    appearance: none; border: 0; background: transparent; text-align: left; cursor: pointer;
+    padding: 14px 18px 13px; border-left: 1px solid var(--line); position: relative;
+    display: grid; gap: 4px; min-width: 0;
+  }
+  .kpi:first-child { border-left: 0; }
+  .kpi:hover { background: #fbfcfe; }
+  .kpi:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+  .kpi-val { font-size: 24px; font-weight: 600; letter-spacing: -0.02em; line-height: 1; font-variant-numeric: tabular-nums; color: var(--fg); }
+  .kpi-label { display: inline-flex; align-items: center; gap: 6px; font-size: 10.5px; font-weight: 550; letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); white-space: nowrap; }
+  .kpi-label .sdot { width: 6px; height: 6px; border-radius: 99px; flex: none; }
+  .kpi[aria-selected="true"] { background: var(--surface); }
+  .kpi[aria-selected="true"] .kpi-label { color: var(--fg); }
+  .kpi[aria-selected="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--fg); }
+  .kpi[aria-selected="true"].is-invalid::after { background: var(--rose); }
+
+  /* ---------- toolbar ---------- */
+  .toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
+  .search { position: relative; flex: 1 1 240px; max-width: 340px; }
+  .search svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); width: 14px; height: 14px; color: var(--faint); }
+  .search input {
+    width: 100%; height: 34px; border-radius: 7px; border: 1px solid var(--line-strong);
+    background: #fff; padding: 0 12px 0 32px; font: inherit; font-size: 13px; color: var(--fg);
+    outline: none; box-shadow: 0 1px 1px rgba(15,23,42,.04);
+  }
+  .search input::placeholder { color: var(--faint); }
+  .search input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(29,78,216,.12); }
+  .count { font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .toolbar-right { margin-left: auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+  /* ---------- table ---------- */
+  .table-card { overflow: hidden; }
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  thead th {
+    text-align: left; font-size: 10px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase;
+    color: var(--faint); padding: 9px 12px; border-bottom: 1px solid var(--line); background: #fcfcfd;
+    white-space: nowrap;
+  }
+  tbody td { padding: 0 12px; height: 46px; border-bottom: 1px solid var(--line); vertical-align: middle; font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  tbody tr.row { cursor: pointer; }
+  tbody tr.row:hover { background: #fbfcfe; }
+  tbody tr.row.open { background: var(--surface); }
+  tbody tr:last-child td { border-bottom: 0; }
+  .col-line { width: 46px; color: var(--faint); font-family: var(--font-mono); font-size: 11.5px; text-align: right; padding-right: 6px; }
+  .col-id { width: 214px; }
+  .col-status { width: 136px; }
+  .col-entity { width: 118px; color: var(--muted); }
+  .col-listing { width: 84px; color: var(--muted); }
+  .col-state { width: 200px; color: var(--muted); }
+  .col-year { width: 58px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .col-type { width: auto; color: var(--muted); }
+  .col-caret { width: 34px; color: var(--faint); text-align: center; }
+  .code { font-family: var(--font-mono); font-size: 12.5px; letter-spacing: .015em; }
+  .u { position: relative; border-bottom: 2px solid var(--rose); background: var(--rose-bg); border-radius: 2px 2px 0 0; padding-bottom: 1px; }
+  .u.warn { border-bottom-color: #d97706; background: var(--amber-bg); }
+  .caret { display: inline-block; transition: transform .15s ease; font-size: 9px; }
+  tr.open .caret { transform: rotate(90deg); }
+
+  /* ---------- badges ---------- */
+  .pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    height: 21px; padding: 0 8px; border-radius: 999px;
+    font-size: 11px; font-weight: 550; letter-spacing: 0; white-space: nowrap;
+    border: 1px solid transparent;
+  }
+  .pill-ok { background: var(--emerald-bg); color: var(--emerald); border-color: var(--emerald-line); }
+  .pill-warn { background: var(--amber-bg); color: var(--amber); border-color: var(--amber-line); }
+  .pill-bad { background: var(--rose-bg); color: var(--rose); border-color: var(--rose-line); }
+  .pill-neutral { background: var(--surface); color: var(--muted); border-color: var(--line); }
+  .pill .pdot { width: 5px; height: 5px; border-radius: 99px; background: currentColor; flex: none; }
+
+  /* ---------- detail row ---------- */
+  tr.detail > td { padding: 0; background: var(--surface); border-bottom: 1px solid var(--line); }
+  .detail-inner { padding: 14px 16px 16px 58px; display: grid; gap: 14px; }
+  .detail-grid { display: grid; grid-template-columns: 96px repeat(4, minmax(0,1fr)); gap: 10px 18px; font-size: 12px; }
+  .detail-grid .k { color: var(--faint); font-size: 10px; text-transform: uppercase; letter-spacing: .07em; }
+  .detail-grid .v { color: var(--fg); }
+  .issues { display: grid; gap: 8px; }
+  .issue { display: grid; grid-template-columns: 74px 1fr; gap: 12px; align-items: baseline; font-size: 12.5px; }
+  .issue .seg { font-family: var(--font-mono); font-size: 10px; letter-spacing: .04em; color: var(--muted); background: #fff; border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; justify-self: start; }
+  .issue .sev { font-weight: 650; font-size: 10.5px; letter-spacing: .04em; margin-right: 6px; }
+  .sev-error { color: var(--rose); }
+  .sev-warning { color: var(--amber); }
+  .sev-info { color: var(--muted); }
+  .issue .msg { color: var(--fg); }
+  .issue .msg.info { color: var(--muted); }
+  .detail-foot { display: flex; align-items: center; gap: 10px; font-size: 11.5px; color: var(--muted); flex-wrap: wrap; }
+
+  /* ---------- mobile cards ---------- */
+  .cards { display: none; }
+  .mcard { padding: 14px 16px; border-bottom: 1px solid var(--line); }
+  .mcard:last-child { border-bottom: 0; }
+  .mcard-top { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .mcard-line { font-family: var(--font-mono); font-size: 10.5px; color: var(--faint); }
+  .mcard-code { font-family: var(--font-mono); font-size: 13.5px; letter-spacing: .01em; word-break: break-all; white-space: normal; }
+  .mcard-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; margin-top: 10px; }
+  .mcard-grid > div { min-width: 0; }
+  .mcard-grid .k { font-size: 9.5px; text-transform: uppercase; letter-spacing: .07em; color: var(--faint); }
+  .mcard-grid .v { font-size: 12px; color: var(--fg); overflow-wrap: anywhere; }
+  .mcard-issues { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); display: grid; gap: 7px; }
+  .mcard-more { margin-top: 8px; font-size: 11.5px; color: var(--muted); }
+
+  /* ---------- empty state ---------- */
+  .empty-card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 0; overflow: hidden; }
+  .empty-left { padding: 30px 28px; display: grid; align-content: center; gap: 10px; }
+  .empty-left h2 { margin: 0; font-size: 19px; letter-spacing: -0.02em; font-weight: 600; }
+  .empty-left p { margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.6; max-width: 44ch; }
+  .empty-left .actions { justify-content: flex-start; margin-top: 6px; }
+  .empty-note { font-size: 11.5px; color: var(--faint); }
+  .anatomy { border-left: 1px solid var(--line); background: var(--surface); padding: 26px 26px 24px; }
+  .anatomy-head { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--faint); margin-bottom: 14px; }
+  .segrow { display: flex; gap: 3px; font-family: var(--font-mono); font-size: 15px; letter-spacing: .02em; flex-wrap: wrap; }
+  .segbox { padding: 6px 6px; border-radius: 5px; border: 1px solid var(--line); background: #fff; color: var(--fg); }
+  .segbox.hl { border-color: #bfdbfe; background: var(--primary-soft); color: #1e3a8a; }
+  .seglabels { display: flex; gap: 3px; flex-wrap: wrap; margin-top: 8px; }
+  .seglabels span { font-size: 9px; letter-spacing: .06em; text-transform: uppercase; color: var(--faint); padding: 0 6px; }
+  .anatomy-foot { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 11.5px; color: var(--muted); line-height: 1.6; }
+  .anatomy-foot code { font-family: var(--font-mono); font-size: 11px; color: var(--fg); }
+
+  /* ---------- registry notice ---------- */
+  .notice { display: flex; align-items: center; gap: 8px; font-size: 11.5px; color: var(--muted); margin-left: 2px; }
+  .notice svg { width: 13px; height: 13px; color: var(--faint); }
+
+  /* demo ribbon */
+  .demo {
+    position: fixed; right: 16px; bottom: 14px; z-index: 5;
+    font-size: 10.5px; color: var(--muted); background: rgba(255,255,255,.94);
+    border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px;
+    box-shadow: 0 2px 10px rgba(15,23,42,.06);
+    display: flex; align-items: center; gap: 6px;
+  }
+
+  /* ---------- responsive ---------- */
+  @media (max-width: 980px) {
+    .hero { grid-template-columns: 1fr; gap: 20px; }
+    .facts { border-left: 0; border-top: 1px solid var(--line); padding-left: 0; padding-top: 16px; grid-template-columns: 1fr 1fr; }
+    .col-type { display: none; }
+    .col-listing { display: none; }
+    .detail-grid { grid-template-columns: 90px 1fr 1fr; }
+  }
+  @media (max-width: 820px) {
+    .wrap { padding: 0 18px; }
+    .topnav a { display: none; }
+    .table-card > table { display: none; }
+    .cards { display: block; }
+    .card-head { flex-direction: column; align-items: stretch; }
+    .actions { justify-content: flex-start; }
+    .empty-card { grid-template-columns: 1fr; }
+    .anatomy { border-left: 0; border-top: 1px solid var(--line); }
+  }
+  @media (max-width: 560px) {
+    body { font-size: 13.5px; }
+    .wrap { padding: 0 12px; }
+    .hero { padding: 26px 0 18px; }
+    h1 { font-size: 25px; max-width: none; }
+    .lede { font-size: 13.5px; }
+    .facts { grid-template-columns: 1fr; gap: 8px; }
+    .topbar-inner { height: 52px; gap: 10px; }
+    .brand-sub, .brand-sep, .chip .long { display: none; }
+    .editor { grid-template-columns: 34px minmax(0, 1fr); }
+    .gutter { font-size: 10.5px; padding-right: 6px; }
+    textarea { font-size: 12px; padding: 14px 10px; }
+    .kpi { padding: 11px 8px 10px; }
+    .kpi-val { font-size: 19px; }
+    .kpi-label { font-size: 8.5px; letter-spacing: .03em; gap: 3px; }
+    .kpi-label .sdot { display: none; }
+    .search { max-width: none; flex-basis: 100%; }
+    .toolbar-right { margin-left: 0; width: 100%; }
+    .count { width: 100%; }
+    .detail-inner { padding: 12px 14px 14px; }
+    .detail-grid { grid-template-columns: 1fr 1fr; }
+    .issue { grid-template-columns: 1fr; gap: 3px; }
+    .empty-left { padding: 22px 18px; }
+    .anatomy { padding: 20px 16px; }
+    .segrow { font-size: 12.5px; gap: 2px; }
+    .segbox { padding: 5px 4px; }
+    .seglabels span { font-size: 8px; padding: 0 4px; }
+    .demo { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <div class="brand">
+      <span class="mark" aria-hidden="true">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 11 2 2 4-4"/></svg>
+      </span>
+      <span class="brand-name">FileSure</span>
+      <span class="brand-sep"></span>
+      <span class="brand-sub">CIN &amp; LLPIN Checker</span>
+    </div>
+    <nav class="topnav">
+      <a href="#">How it works</a>
+      <a href="#">API reference</a>
+      <span class="chip"><span class="dot"></span>Deterministic<span class="long"> · no login</span></span>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <p class="eyebrow">Corporate identifier validation</p>
+      <h1>Paste CINs and LLPINs. See exactly what’s wrong.</h1>
+      <p class="lede">Every identifier is structurally decoded and checked segment by segment — entity type, listing status, state &amp; ROC, incorporation year — with the precise character underlined when something doesn’t add up. Runs locally; nothing is stored.</p>
+    </div>
+    <dl class="facts">
+      <div class="fact"><dt>Formats</dt><dd>21-char CIN · <span class="mono">AAA-1234</span> LLPIN · <span class="mono">F12345</span> FCRN</dd></div>
+      <div class="fact"><dt>Coverage</dt><dd>36 states &amp; UTs, all MCA ROC codes incl. Feb 2026</dd></div>
+      <div class="fact"><dt>Batch size</dt><dd>Up to 10,000 lines per paste</dd></div>
+    </dl>
+  </section>
+
+  <section class="workspace">
+    <!-- input -->
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Identifiers</h2>
+          <p class="card-hint">One per line. Results update as you type — no submit button.</p>
+        </div>
+        <div class="actions">
+          <button class="btn" id="btn-paste" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
+            Paste
+          </button>
+          <button class="btn" id="btn-sample" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            Sample batch
+          </button>
+          <button class="btn" id="btn-clear" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>
+            Clear
+          </button>
+        </div>
+      </div>
+      <div class="editor">
+        <div class="gutter" id="gutter" aria-hidden="true"></div>
+        <textarea id="input" spellcheck="false" autocomplete="off" aria-label="CINs and LLPINs, one per line" placeholder="L17110MH1973PLC019786&#10;AAA-1234&#10;U74999MH2020PTC123456"></textarea>
+      </div>
+      <div class="card-foot">
+        <span id="linestat" class="num">22 lines · 22 identifiers</span>
+        <span class="sep"></span>
+        <span class="mono" style="font-size:11.5px" id="timing">parsed locally in 4 ms</span>
+        <span class="grow"></span>
+        <div class="foot-actions">
+          <span class="notice" id="registry-note">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+            Structural check only
+          </span>
+          <button class="btn btn-primary" id="btn-verify" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            Verify live registry
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- results -->
+    <div id="results" style="display:grid;gap:14px">
+      <div class="kpi-card card" role="tablist" aria-label="Filter results">
+        <button class="kpi" role="tab" aria-selected="true" data-filter="all"><span class="kpi-val num" data-kpi="total">22</span><span class="kpi-label">Total</span></button>
+        <button class="kpi" role="tab" aria-selected="false" data-filter="valid"><span class="kpi-val num" data-kpi="valid">14</span><span class="kpi-label"><i class="sdot" style="background:#047857"></i>Valid format</span></button>
+        <button class="kpi" role="tab" aria-selected="false" data-filter="warnings"><span class="kpi-val num" data-kpi="warnings">1</span><span class="kpi-label"><i class="sdot" style="background:#d97706"></i>Warnings</span></button>
+        <button class="kpi is-invalid" role="tab" aria-selected="false" data-filter="invalid"><span class="kpi-val num" data-kpi="invalid">7</span><span class="kpi-label"><i class="sdot" style="background:#e11d48"></i>Invalid</span></button>
+        <button class="kpi" role="tab" aria-selected="false" data-filter="duplicates"><span class="kpi-val num" data-kpi="duplicates">1</span><span class="kpi-label"><i class="sdot" style="background:#94a3b8"></i>Duplicates</span></button>
+      </div>
+
+      <div class="toolbar">
+        <div class="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="search" type="search" placeholder="Search code, state, type, or error…" aria-label="Search results" />
+        </div>
+        <span class="count num" id="count">Showing 22 of 22</span>
+        <div class="toolbar-right">
+          <button class="btn" id="btn-csv" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+            Export CSV
+          </button>
+          <button class="btn" id="btn-json" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+            Export JSON
+          </button>
+        </div>
+      </div>
+
+      <div class="card table-card">
+        <table id="desktop-table">
+          <thead>
+            <tr>
+              <th class="col-line">Line</th>
+              <th class="col-id">Identifier</th>
+              <th class="col-status">Status</th>
+              <th class="col-entity">Entity</th>
+              <th class="col-listing">Listing</th>
+              <th class="col-state">State / ROC</th>
+              <th class="col-year">Year</th>
+              <th class="col-type">Company type</th>
+              <th class="col-caret" aria-label="Details"></th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+        <div class="cards" id="cards"></div>
+      </div>
+
+      <div id="no-match" class="card" style="padding:34px;text-align:center;color:var(--muted);font-size:13px;display:none">
+        No identifiers match this filter.
+      </div>
+    </div>
+
+    <!-- empty state -->
+    <div class="card empty-card" id="empty" hidden>
+      <div class="empty-left">
+        <p class="eyebrow" style="margin-bottom:2px">Start here</p>
+        <h2>Nothing to check yet.</h2>
+        <p>Paste a list from Excel, a PDF, or an email — one CIN or LLPIN per line. We clean the formatting, decode each segment, and flag the exact character that fails.</p>
+        <div class="actions">
+          <button class="btn btn-primary btn-lg" id="btn-empty-sample" type="button">Load sample batch</button>
+          <button class="btn btn-lg" id="btn-empty-paste" type="button">Paste from clipboard</button>
+        </div>
+        <p class="empty-note">Try it with 22 mixed identifiers — valid, malformed, and duplicates.</p>
+      </div>
+      <div class="anatomy" aria-label="CIN anatomy diagram">
+        <div class="anatomy-head">Anatomy of a CIN</div>
+        <div class="segrow">
+          <span class="segbox hl">L</span>
+          <span class="segbox">17110</span>
+          <span class="segbox hl">MH</span>
+          <span class="segbox">1973</span>
+          <span class="segbox hl">PLC</span>
+          <span class="segbox">019786</span>
+        </div>
+        <div class="seglabels">
+          <span style="width:1.6em">Listing</span>
+          <span>Industry</span>
+          <span>State / ROC</span>
+          <span>Year</span>
+          <span>Type</span>
+          <span>Reg. no.</span>
+        </div>
+        <div class="anatomy-foot">
+          <span class="mono">L17110MH1973PLC019786</span> → a listed public limited company,
+          registered in Maharashtra, incorporated in 1973.
+          <br />LLPINs (<span class="mono">AAA-1234</span>) encode only a prefix and number — state and year are reported as “Not encoded in LLPIN”.
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="demo"><span class="dot gray"></span>Static design mockup · data computed by <span class="mono">src/core</span></div>
+
+<script id="batch-data" type="application/json">{"text":"L17110MH1973PLC019786\nU74999MH2020PTC123456\nU74999MR2026PTC123456\nU72900KA2019PTC087654\nU85110DL2015NPL267890\nU65990TG2021PLC190001\nU01100MH2014OPC123456\nU74999UW2026PTC123456\nL74999MH2020PTC123456\nF12345\nAAA-1234\nAAB–1234\nCIN: U74999PN2018PTC178123\n\"U74999TN2016PTC099887\"\nU74999MH2020PTC12345\nL74999MH2005OPC001122\nU74999MH2031PTC123456\nU74999ZZ2019PTC123456\nUABCDE2019PTC123456\nAA-1234\nU72900KA2019PTC087654\nhello world","result":{"results":[{"line":1,"raw":"L17110MH1973PLC019786","value":"L17110MH1973PLC019786","entityKind":"Company","status":"Valid Format","listingStatus":"Listed","state":"Maharashtra","roc":"ROC Mumbai","stateDisplay":"Maharashtra (ROC Mumbai)","year":1973,"yearDisplay":"1973","companyType":"Public Limited","issues":[],"duplicateOf":null},{"line":2,"raw":"U74999MH2020PTC123456","value":"U74999MH2020PTC123456","entityKind":"Company","status":"Valid Format","listingStatus":"Unlisted","state":"Maharashtra","roc":"ROC Mumbai","stateDisplay":"Maharashtra (ROC Mumbai)","year":2020,"yearDisplay":"2020","companyType":"Private Limited","issues":[],"duplicateOf":null},{"line":3,"raw":"U74999MR2026PTC123456","value":"U74999MR2026PTC123456","entityKind":"Company","status":"Valid Format","listingStatus":"Unlisted","state":"Maharashtra","roc":"ROC Mumbai-II","stateDisplay":"Maharashtra (ROC Mumbai-II)","year":2026,"yearDisplay":"2026","companyType":"Private Limited","issues":[],"duplicateOf":null},{"line":4,"raw":"U72900KA2019PTC087654","value":"U72900KA2019PTC087654","entityKind":"Company","status":"Valid Format","listingStatus":"Unlisted","state":"Karnataka","roc":"ROC Bangalore","stateDisplay":"Karnataka (ROC Bangalore)","year":2019,"yearDisplay":"2019","companyType":"Private Limited","issues":[],"duplicateOf":null},{"line":5,"raw":"U85110DL2015NPL267890","value":"U85110DL2015NPL267890","entityKind":"Company","status":"Valid Format","listingStatus":"Unlisted","state":"Delhi","roc":"ROC Delhi","stateDisplay":"Delhi (ROC Delhi)","year":2015,"yearDisplay":"2015","companyType":"Section 8 / Not-for-Profit","issues":[],"duplicateOf":null},{"line":6,"raw":"U65990TG2021PLC190001","value":"U65990TG2021PLC190001","entityKind":"Company","status":"Valid Format","listingStatus":"Unlisted","state":"Telangana","roc":"ROC Hyderabad","stateDisplay":"Telangana (ROC Hyderabad)","year":2021,"yearDisplay":"2021","companyType":"Public Limited","issues":[],"duplicateOf":null},{"line":7,"raw":"U01100MH2014OPC123456","value":"U01100MH2014OPC123456","entityKind":"Company","status":"Valid Format","listingStatus":"Unlisted","state":"Maharashtra","roc":"ROC Mumbai","stateDisplay":"Maharashtra (ROC Mumbai)","year":2014,"yearDisplay":"2014","companyType":"One Person Company","issues":[],"duplicateOf":null},{"line":8,"raw":"U74999UW2026PTC123456","value":"U74999UW2026PTC123456","entityKind":"Company","status":"Valid Format","listingStatus":"Unlisted","state":"Uttar Pradesh","roc":"ROC UP-II (Noida)","stateDisplay":"Uttar Pradesh (ROC UP-II (Noida))","year":2026,"yearDisplay":"2026","companyType":"Private Limited","issues":[],"duplicateOf":null},{"line":9,"raw":"L74999MH2020PTC123456","value":"L74999MH2020PTC123456","entityKind":"Company","status":"Valid with Warning","listingStatus":"Listed","state":"Maharashtra","roc":"ROC Mumbai","stateDisplay":"Maharashtra (ROC Mumbai)","year":2020,"yearDisplay":"2020","companyType":"Private Limited","issues":[{"segment":"LISTING","severity":"WARNING","span":[0,1],"message":"Listed Private Limited companies are uncommon (usually only debt-listed)."}],"duplicateOf":null},{"line":10,"raw":"F12345","value":"F12345","entityKind":"Foreign Company (FCRN)","status":"Valid Format","listingStatus":null,"state":null,"roc":null,"stateDisplay":"Not encoded in FCRN","year":null,"yearDisplay":"Not encoded in FCRN","companyType":"Foreign Company","issues":[],"duplicateOf":null},{"line":11,"raw":"AAA-1234","value":"AAA-1234","entityKind":"LLP","status":"Valid Format","listingStatus":"Not Applicable","state":null,"roc":null,"stateDisplay":"Not encoded in LLPIN","year":null,"yearDisplay":"Not encoded in LLPIN","companyType":"Limited Liability Partnership","issues":[],"duplicateOf":null},{"line":12,"raw":"AAB–1234","value":"AAB-1234","entityKind":"LLP","status":"Valid Format","listingStatus":"Not Applicable","state":null,"roc":null,"stateDisplay":"Not encoded in LLPIN","year":null,"yearDisplay":"Not encoded in LLPIN","companyType":"Limited Liability Partnership","issues":[{"segment":"FORMAT","severity":"INFO","span":[0,8],"message":"Normalized a Unicode dash to \"-\"."}],"duplicateOf":null},{"line":13,"raw":"CIN: U74999PN2018PTC178123","value":"U74999PN2018PTC178123","entityKind":"Company","status":"Valid Format","listingStatus":"Unlisted","state":"Maharashtra","roc":"ROC Pune","stateDisplay":"Maharashtra (ROC Pune)","year":2018,"yearDisplay":"2018","companyType":"Private Limited","issues":[{"segment":"FORMAT","severity":"INFO","span":[0,21],"message":"Removed the list prefix (e.g. \"CIN:\")."}],"duplicateOf":null},{"line":14,"raw":"\"U74999TN2016PTC099887\"","value":"U74999TN2016PTC099887","entityKind":"Company","status":"Valid Format","listingStatus":"Unlisted","state":"Tamil Nadu","roc":"ROC Chennai","stateDisplay":"Tamil Nadu (ROC Chennai)","year":2016,"yearDisplay":"2016","companyType":"Private Limited","issues":[{"segment":"FORMAT","severity":"INFO","span":[0,21],"message":"Removed surrounding quotes, commas, or whitespace."}],"duplicateOf":null},{"line":15,"raw":"U74999MH2020PTC12345","value":"U74999MH2020PTC12345","entityKind":"Company","status":"Invalid","listingStatus":"Unlisted","state":"Maharashtra","roc":"ROC Mumbai","stateDisplay":"Maharashtra (ROC Mumbai)","year":2020,"yearDisplay":"2020","companyType":"Private Limited","issues":[{"segment":"LENGTH","severity":"INFO","span":[0,20],"message":"CIN should be 21 characters but is 20; anchored on the year and company type."},{"segment":"REG_NO","severity":"ERROR","span":[15,20],"message":"registration number should be 6 characters but is 5."}],"duplicateOf":null},{"line":16,"raw":"L74999MH2005OPC001122","value":"L74999MH2005OPC001122","entityKind":"Company","status":"Invalid","listingStatus":"Listed","state":"Maharashtra","roc":"ROC Mumbai","stateDisplay":"Maharashtra (ROC Mumbai)","year":2005,"yearDisplay":"2005","companyType":"One Person Company","issues":[{"segment":"TYPE","severity":"ERROR","span":[12,15],"message":"One Person Company (OPC) was introduced by the Companies Act, 2013; incorporation year 2005 is impossible."},{"segment":"LISTING","severity":"ERROR","span":[0,1],"message":"A One Person Company cannot be listed; the listing flag must be U."}],"duplicateOf":null},{"line":17,"raw":"U74999MH2031PTC123456","value":"U74999MH2031PTC123456","entityKind":"Company","status":"Invalid","listingStatus":"Unlisted","state":"Maharashtra","roc":"ROC Mumbai","stateDisplay":"Maharashtra (ROC Mumbai)","year":2031,"yearDisplay":"2031","companyType":"Private Limited","issues":[{"segment":"YEAR","severity":"ERROR","span":[8,12],"message":"Incorporation year 2031 is in the future (today it is 2026)."}],"duplicateOf":null},{"line":18,"raw":"U74999ZZ2019PTC123456","value":"U74999ZZ2019PTC123456","entityKind":"Company","status":"Invalid","listingStatus":"Unlisted","state":null,"roc":null,"stateDisplay":"Unknown","year":2019,"yearDisplay":"2019","companyType":"Private Limited","issues":[{"segment":"STATE/ROC","severity":"ERROR","span":[6,8],"message":"\"ZZ\" is not a recognised MCA ROC code."}],"duplicateOf":null},{"line":19,"raw":"UABCDE2019PTC123456","value":"UABCDE2019PTC123456","entityKind":"Company","status":"Invalid","listingStatus":"Unlisted","state":null,"roc":null,"stateDisplay":"Unknown","year":null,"yearDisplay":"Unknown","companyType":null,"issues":[{"segment":"LENGTH","severity":"INFO","span":[0,19],"message":"CIN should be 21 characters but is 19; anchored on the year and company type."},{"segment":"NIC","severity":"ERROR","span":[1,6],"message":"NIC activity code must be 5 digits. Possible OCR error: \"B\" → \"8\"."},{"segment":"STATE/ROC","severity":"ERROR","span":[6,8],"message":"state/ROC code must be 2 letters."},{"segment":"YEAR","severity":"ERROR","span":[8,12],"message":"year must be 4 digits."},{"segment":"TYPE","severity":"ERROR","span":[12,15],"message":"company type must be 3 letters."},{"segment":"REG_NO","severity":"ERROR","span":[15,21],"message":"registration number should be 6 characters but is 4."}],"duplicateOf":null},{"line":20,"raw":"AA-1234","value":"AA-1234","entityKind":"LLP","status":"Invalid","listingStatus":"Not Applicable","state":null,"roc":null,"stateDisplay":"Not encoded in LLPIN","year":null,"yearDisplay":"Not encoded in LLPIN","companyType":"Limited Liability Partnership","issues":[{"segment":"FORMAT","severity":"ERROR","span":[0,2],"message":"LLPIN prefix should be 3 letters but is 2."}],"duplicateOf":null},{"line":21,"raw":"U72900KA2019PTC087654","value":"U72900KA2019PTC087654","entityKind":"Company","status":"Valid Format","listingStatus":"Unlisted","state":"Karnataka","roc":"ROC Bangalore","stateDisplay":"Karnataka (ROC Bangalore)","year":2019,"yearDisplay":"2019","companyType":"Private Limited","issues":[{"segment":"FORMAT","severity":"INFO","span":[0,21],"message":"Duplicate — first seen on line 4."}],"duplicateOf":4},{"line":22,"raw":"hello world","value":"HELLOWORLD","entityKind":"LLP","status":"Invalid","listingStatus":"Not Applicable","state":null,"roc":null,"stateDisplay":"Not encoded in LLPIN","year":null,"yearDisplay":"Not encoded in LLPIN","companyType":"Limited Liability Partnership","issues":[{"segment":"FORMAT","severity":"INFO","span":[0,10],"message":"Removed internal whitespace."},{"segment":"FORMAT","severity":"ERROR","span":[10,10],"message":"LLPIN must be a 3-letter prefix, a hyphen, then 4 digits (e.g. AAA-1234)."},{"segment":"FORMAT","severity":"ERROR","span":[0,10],"message":"LLPIN prefix should be 3 letters but is 10."},{"segment":"FORMAT","severity":"ERROR","span":[10,10],"message":"LLPIN number should be 4 digits but is 0."}],"duplicateOf":null}],"summary":{"total":22,"valid":14,"warnings":1,"invalid":7,"duplicates":1}}}</script>
+<script>
+(function () {
+  const DATA = JSON.parse(document.getElementById('batch-data').textContent);
+  const SAMPLE_TEXT = DATA.text;
+  const results = DATA.result.results;
+  const summary = DATA.result.summary;
+
+  const $ = (id) => document.getElementById(id);
+  const state = { filter: 'all', query: '', open: new Set() };
+
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  function underlines(value, issues) {
+    // merge positive-length ERROR / WARNING spans, ERROR wins overlap
+    const spans = issues
+      .filter((i) => (i.severity === 'ERROR' || i.severity === 'WARNING') && i.span[1] > i.span[0])
+      .map((i) => ({ a: i.span[0], b: i.span[1], sev: i.severity }))
+      .sort((x, y) => x.a - y.a || (x.b - y.b));
+    const merged = [];
+    for (const s of spans) {
+      const last = merged[merged.length - 1];
+      if (last && s.a <= last.b) {
+        last.b = Math.max(last.b, s.b);
+        if (s.sev === 'ERROR') last.sev = 'ERROR';
+      } else merged.push({ ...s });
+    }
+    let html = '', pos = 0;
+    for (const s of merged) {
+      html += esc(value.slice(pos, s.a));
+      html += '<span class="u' + (s.sev === 'WARNING' ? ' warn' : '') + '" title="' + esc(s.sev.toLowerCase()) + '">' + esc(value.slice(s.a, s.b)) + '</span>';
+      pos = s.b;
+    }
+    return html + esc(value.slice(pos));
+  }
+
+  const pillClass = (status) =>
+    status === 'Valid Format' ? 'pill-ok' : status === 'Valid with Warning' ? 'pill-warn' : 'pill-bad';
+  const pill = (status) => {
+    const label = status === 'Valid Format' ? 'Valid' : status === 'Valid with Warning' ? 'Warning' : 'Invalid';
+    return '<span class="pill ' + pillClass(status) + '"><i class="pdot"></i>' + label + '</span>';
+  };
+  const sevClass = (s) => s === 'ERROR' ? 'sev-error' : s === 'WARNING' ? 'sev-warning' : 'sev-info';
+  const issuesHtml = (r, compact) => {
+    const list = compact ? r.issues.filter((i) => i.severity !== 'INFO').slice(0, 2) : r.issues;
+    if (!list.length) return '';
+    return list.map((i) =>
+      '<div class="issue"><span class="seg">' + esc(i.segment) + '</span><span class="msg ' + (i.severity === 'INFO' ? 'info' : '') + '"><span class="sev ' + sevClass(i.severity) + '">' + i.severity + '</span>' + esc(i.message) + '</span></div>'
+    ).join('');
+  };
+  const listing = (r) => r.listingStatus || '—';
+  const type = (r) => r.companyType || '—';
+
+  function matches(r) {
+    if (state.filter === 'valid' && r.status !== 'Valid Format') return false;
+    if (state.filter === 'warnings' && r.status !== 'Valid with Warning') return false;
+    if (state.filter === 'invalid' && r.status !== 'Invalid') return false;
+    if (state.filter === 'duplicates' && r.duplicateOf === null) return false;
+    if (state.query) {
+      const hay = [r.value, r.raw, r.entityKind, r.stateDisplay, r.yearDisplay, type(r), listing(r), ...r.issues.map((i) => i.message)].join(' ').toLowerCase();
+      if (!hay.includes(state.query)) return false;
+    }
+    return true;
+  }
+
+  function detailRow(r, colspan) {
+    const decoded = [
+      ['Entity', r.entityKind], ['Listing', listing(r)], ['State / ROC', r.stateDisplay],
+      ['Year', r.yearDisplay], ['Company type', type(r)]
+    ].map(([k, v]) => '<div><div class="k">' + esc(k) + '</div><div class="v">' + esc(v) + '</div></div>').join('');
+    const dup = r.duplicateOf !== null ? 'Duplicate of line ' + r.duplicateOf : 'Not a duplicate';
+    return '<tr class="detail"><td colspan="' + colspan + '"><div class="detail-inner">' +
+      '<div class="detail-grid">' + decoded + '</div>' +
+      '<div class="issues">' + (issuesHtml(r, false) || '<div class="issue"><span class="msg info"><span class="sev sev-info">OK</span>All structural and semantic checks passed.</span></div>') + '</div>' +
+      '<div class="detail-foot"><span>' + esc(dup) + '</span><span class="sep" style="width:3px;height:3px;border-radius:99px;background:var(--line-strong);display:inline-block"></span><span>Normalized: <span class="mono">' + esc(r.value) + '</span></span><span style="margin-left:auto">Source line ' + r.line + '</span></div>' +
+      '</div></td></tr>';
+  }
+
+  function render() {
+    const rows = results.filter(matches);
+    $('count').textContent = 'Showing ' + rows.length + ' of ' + summary.total;
+
+    // desktop
+    $('tbody').innerHTML = rows.map((r) => {
+      const open = state.open.has(r.line);
+      const issues = issuesHtml(r, true);
+      return '<tr class="row' + (open ? ' open' : '') + '" data-line="' + r.line + '">' +
+        '<td class="col-line num">' + r.line + '</td>' +
+        '<td class="col-id"><span class="code">' + underlines(r.value, r.issues) + '</span></td>' +
+        '<td class="col-status">' + pill(r.status) + '</td>' +
+        '<td class="col-entity">' + esc(r.entityKind) + '</td>' +
+        '<td class="col-listing">' + esc(listing(r)) + '</td>' +
+        '<td class="col-state" title="' + esc(r.stateDisplay) + '">' + esc(r.stateDisplay) + '</td>' +
+        '<td class="col-year">' + esc(r.yearDisplay === 'Unknown' ? '—' : r.yearDisplay) + '</td>' +
+        '<td class="col-type" title="' + esc(type(r)) + '">' + esc(type(r)) + '</td>' +
+        '<td class="col-caret"><span class="caret">▶</span></td>' +
+        '</tr>' + (open ? detailRow(r, 9) : '');
+    }).join('');
+
+    // mobile
+    $('cards').innerHTML = rows.map((r) => {
+      const open = state.open.has(r.line);
+      const fields = [
+        ['Entity', r.entityKind], ['Listing', listing(r)],
+        ['State / ROC', r.stateDisplay], ['Year', r.yearDisplay], ['Company type', type(r)]
+      ].map(([k, v]) => '<div><div class="k">' + esc(k) + '</div><div class="v">' + esc(v) + '</div></div>').join('');
+      const errCount = r.issues.filter((i) => i.severity !== 'INFO').length;
+      return '<div class="mcard" data-line="' + r.line + '">' +
+        '<div class="mcard-top"><span class="mcard-line num">#' + r.line + '</span>' + pill(r.status) +
+          '<span style="margin-left:auto;font-size:11px;color:var(--faint)">' + (r.duplicateOf !== null ? 'Duplicate' : '') + '</span></div>' +
+        '<div class="mcard-code">' + underlines(r.value, r.issues) + '</div>' +
+        '<div class="mcard-grid">' + (open ? fields : fields.split('</div>').slice(0, 4).join('</div>') + '</div>') + '</div>' +
+        (errCount ? (open ? '<div class="mcard-issues">' + issuesHtml(r, false) + '</div>' : '<div class="mcard-more">' + errCount + ' issue' + (errCount > 1 ? 's' : '') + ' · tap to view</div>') : '') +
+        '</div>';
+    }).join('');
+
+    $('no-match').style.display = rows.length ? 'none' : 'block';
+    $('desktop-table').style.display = rows.length ? '' : 'none';
+    $('cards').style.display = rows.length ? '' : 'none';
+  }
+
+  function toggle(line) {
+    if (state.open.has(line)) state.open.delete(line); else state.open.add(line);
+    render();
+  }
+
+  $('tbody').addEventListener('click', (e) => {
+    const tr = e.target.closest('tr.row');
+    if (!tr) return;
+    toggle(Number(tr.dataset.line));
+  });
+  $('cards').addEventListener('click', (e) => {
+    const c = e.target.closest('.mcard');
+    if (!c) return;
+    toggle(Number(c.dataset.line));
+  });
+
+  document.querySelectorAll('.kpi').forEach((b) => b.addEventListener('click', () => {
+    state.filter = b.dataset.filter;
+    document.querySelectorAll('.kpi').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
+    render();
+  }));
+
+  $('search').addEventListener('input', (e) => { state.query = e.target.value.trim().toLowerCase(); render(); });
+
+  // footer line counter
+  function syncGutter() {
+    const text = $('input').value;
+    const n = text ? text.split(/\r\n|\r|\n/).length : 0;
+    $('gutter').innerHTML = Array.from({ length: Math.max(n, 1) }, (_, i) => i + 1).join('<br>');
+    $('gutter').scrollTop = $('input').scrollTop;
+  }
+  $('input').addEventListener('scroll', () => { $('gutter').scrollTop = $('input').scrollTop; });
+
+  function applyText(text) {
+    $('input').value = text;
+    syncGutter();
+    const has = text.trim().length > 0;
+    $('results').style.display = has ? 'grid' : 'none';
+    $('empty').hidden = has;
+    $('linestat').textContent = summary.total + ' lines · ' + summary.total + ' identifiers';
+  }
+
+  $('btn-sample').addEventListener('click', () => applyText(SAMPLE_TEXT));
+  $('btn-empty-sample').addEventListener('click', () => applyText(SAMPLE_TEXT));
+  $('btn-clear').addEventListener('click', () => { state.open.clear(); applyText(''); $('input').focus(); });
+  const noop = () => {};
+  $('btn-paste').addEventListener('click', noop);
+  $('btn-empty-paste').addEventListener('click', noop);
+
+  const setRegistryNote = (msg, ok) => {
+    $('registry-note').innerHTML =
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+      (ok ? '<circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5L15.5 9"/>' : '<circle cx="12" cy="12" r="9"/><path d="M12 8v4"/><path d="M12 16h.01"/>') +
+      '</svg>' + msg;
+    $('registry-note').style.color = ok ? 'var(--emerald)' : '';
+  };
+  $('btn-verify').addEventListener('click', () => {
+    setRegistryNote('Registry check unavailable — showing structural decode', false);
+  });
+
+  $('btn-csv').addEventListener('click', noop);
+  $('btn-json').addEventListener('click', noop);
+
+  // initial: sample loaded
+  applyText(SAMPLE_TEXT);
+  render();
+})();
+</script>
+</body>
+</html>
