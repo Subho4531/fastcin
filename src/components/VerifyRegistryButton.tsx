@@ -10,7 +10,7 @@ type Phase =
   | { kind: 'loading'; done: number; total: number }
   | { kind: 'unavailable' }
   | { kind: 'limited'; remaining: string | null }
-  | { kind: 'done'; hits: number; misses: number };
+  | { kind: 'done'; hits: number; misses: number; found: number; notFound: number; unavailable: number };
 
 const CHUNK = 50;
 
@@ -67,7 +67,7 @@ export function VerifyRegistryButton({
 
   const statusText =
     phase.kind === 'idle' && candidates.length > 0
-      ? `${candidates.length} valid unique ${candidates.length === 1 ? 'ID' : 'IDs'} ready for live check`
+      ? `${candidates.length} pattern-valid unique ${candidates.length === 1 ? 'ID' : 'IDs'} ready — existence not yet checked`
       : phase.kind === 'loading'
         ? 'Contacting registry cache…'
         : phase.kind === 'unavailable'
@@ -75,7 +75,7 @@ export function VerifyRegistryButton({
           : phase.kind === 'limited'
             ? `Rate-limited${phase.remaining ? ` (${phase.remaining} left)` : ''} — showing structural decode`
             : phase.kind === 'done'
-              ? `Registry: ${phase.hits} cached, ${phase.misses} fetched`
+              ? `Registry: ${phase.found} found · ${phase.notFound} not found · ${phase.unavailable} unconfirmed (${phase.hits} cached, ${phase.misses} fetched)`
               : null;
 
   const run = async () => {
@@ -115,7 +115,15 @@ export function VerifyRegistryButton({
         return;
       }
     }
-    setPhase({ kind: 'done', hits, misses });
+    let found = 0;
+    let notFound = 0;
+    let unavailable = 0;
+    for (const record of collected.values()) {
+      if (record.status === 'FOUND') found += 1;
+      else if (record.status === 'NOT_FOUND') notFound += 1;
+      else unavailable += 1;
+    }
+    setPhase({ kind: 'done', hits, misses, found, notFound, unavailable });
     onEnriched?.(collected);
   };
 
@@ -126,7 +134,9 @@ export function VerifyRegistryButton({
           role="status"
           className={cn(
             'min-w-0 text-[12px] leading-snug',
-            phase.kind === 'unavailable' || phase.kind === 'limited'
+            phase.kind === 'unavailable' ||
+            phase.kind === 'limited' ||
+            (phase.kind === 'done' && (phase.notFound > 0 || phase.unavailable > 0))
               ? 'text-warning'
               : phase.kind === 'done'
                 ? 'text-valid'

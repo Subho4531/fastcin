@@ -144,7 +144,11 @@ export function ResultsTable({
                 </TableCell>
                 <TableCell className="align-top">
                   <span className="inline-flex flex-wrap items-center gap-1.5">
-                    <StatusPill status={result.status} size="sm" />
+                    <StatusPill
+                      status={result.status}
+                      registryStatus={registry?.get(result.value)?.status}
+                      size="sm"
+                    />
                     {result.duplicateOf !== null && (
                       <span className="rounded-[5px] border border-neutral-border bg-neutral-soft px-1.5 py-0.5 text-[10.5px] leading-none font-medium text-copy">
                         Dup L{result.duplicateOf}

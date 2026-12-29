@@ -50,11 +50,11 @@ export function CapabilityCards({
     ? [
         {
           tone: 'flag--pine',
-          label: 'Valid format',
+          label: 'Pattern valid',
           value: summary.valid.toLocaleString('en-US'),
           unit: 'ok',
-          cta: 'View valid',
-          ariaLabel: `${summary.valid} valid ${summary.valid === 1 ? 'entry' : 'entries'}. Show valid results.`,
+          cta: 'View pattern-valid',
+          ariaLabel: `${summary.valid} pattern-valid ${summary.valid === 1 ? 'entry' : 'entries'}. Format matches only — company existence not checked. Show pattern-valid results.`,
           selected: activeFilter === 'valid',
           onClick: () => onSelectFilter('valid'),
         },

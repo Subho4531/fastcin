@@ -55,7 +55,7 @@ const QUICK_EXAMPLES = [
 
 const STATUS_CHIP: Record<ValidityStatus, { label: string; pill: string }> = {
   'Valid Format': {
-    label: 'Valid format',
+    label: 'Pattern valid',
     pill: 'border-valid-border bg-valid-soft text-valid',
   },
   'Valid with Warning': {

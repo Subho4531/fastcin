@@ -31,7 +31,7 @@ export function FilterTabs({
 }: FilterTabsProps) {
   const tabs: { key: FilterKey; label: string; count: number }[] = [
     { key: 'all', label: 'All', count: summary.total },
-    { key: 'valid', label: 'Valid', count: summary.valid },
+    { key: 'valid', label: 'Pattern valid', count: summary.valid },
     { key: 'warnings', label: 'Warnings', count: summary.warnings },
     { key: 'invalid', label: 'Invalid', count: summary.invalid },
   ];

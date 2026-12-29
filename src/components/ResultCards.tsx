@@ -48,7 +48,12 @@ function ResultCard({
               </span>
             )}
           </span>
-          <StatusPill status={result.status} size="sm" className="shrink-0" />
+          <StatusPill
+            status={result.status}
+            registryStatus={registry?.status}
+            size="sm"
+            className="shrink-0"
+          />
         </span>
 
         {primaryIssue && (
